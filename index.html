@@ -78,7 +78,7 @@
         { anahtarKelimeler: ["mudur odasi", "okul muduru", "erdem tari"], cevap: "👤 Okul Müdürümüz Erdem TARI'nın odası 1. kattadır. Kantinin hemen karşısında yer alır." },
         { anahtarKelimeler: ["ogretmenler odasi"], cevap: "👥 Öğretmenler odası 1. kattadır. Kantinin tam karşısında bulunmaktadır." },
         { anahtarKelimeler: ["kantin"], cevap: "🍔 Okul kantinimiz 1. kattadır. İdari odaların ve öğretmenler odasının tam karşısındadır." },
-        { anahtarKelimeler: ["1. kat", "birinci kat"], cevap: "🏢 <b>1. Katta Bulunanlar:</b> Okul Müdürü odası, Müdür Yardımcısı odası, Öğretmenler odası ogle Okul Kantini bu katta yer almaktadır." },
+        { anahtarKelimeler: ["1. kat", "birinci kat"], cevap: "🏢 <b>1. Katta Bulunanlar:</b> Okul Müdürü odası, Müdür Yardımcısı odası, Öğretmenler odası ve Okul Kantini bu katta yer almaktadır." },
         { anahtarKelimeler: ["bilisim", "bilgisayar"], cevap: "💻 Okulumuzun Bilişim Teknolojileri Sınıfı 2. katta yer almaktadır." },
         { anahtarKelimeler: ["2. kat", "ikinci kat"], cevap: "🏢 <b>2. Katta Bulunanlar:</b> Bilişim sınıfı, Müdür Yardımcısı odası ve eğitim derslikleri bu katta yer alır." },
         { anahtarKelimeler: ["3. kat", "ucuncu kat"], cevap: "🏢 <b>3. Katta Bulunanlar:</b> Bu katta Müdür Yardımcısı odası ve öğrenci sınıfları yer almaktadır." },
@@ -98,7 +98,6 @@
             .trim();
     }
 
-    // YENİ EKLEYECEĞİMİZ MATEMATİK MOTORU (HESAP MAKİNESİ)
     function matematikHesapla(soru) {
         let duzMetin = soru.toLowerCase()
             .replace(/ile/g, '')
@@ -109,7 +108,6 @@
             .replace(/x/g, '*')
             .replace(/tane/g, '*');
 
-        // Sayıları ve sembolleri ayıkla
         let sayilar = duzMetin.match(/\d+/g);
         
         if (sayilar && sayilar.length >= 2) {
@@ -130,5 +128,9 @@
     }
 
     function yapayZekaCevapVer(kullaniciSorusu) {
-        // Önce sorunun bir matematik işlemi olup olmadığını kontrol et
+        let matSonuc = matematikHesapla(kullaniciSorusu);
+        if (matSonuc !== null) {
+            return matSonuc;
+        }
+
 
