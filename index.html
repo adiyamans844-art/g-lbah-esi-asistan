@@ -5,22 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gülbahçesi Ortaokulu Asistanı</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 15px; display: flex; flex-direction: column; height: 95vh; }
-        #header { display: flex; align-items: center; justify-content: center; gap: 15px; background: #e30a17; color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        /* CSS KODLARIYLA OLUŞTURULAN TEKNOLOJİK ARKA PLAN */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #0b132b;
+            background-image: 
+                linear-gradient(90deg, rgba(227,10,23,0.03) 1px, transparent 1px),
+                linear-gradient(rgba(227,10,23,0.03) 1px, transparent 1px),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.01) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 40px 40px;
+            margin: 0; 
+            padding: 15px; 
+            display: flex; 
+            flex-direction: column; 
+            height: 95vh; 
+        }
+        
+        #header { display: flex; align-items: center; justify-content: center; gap: 15px; background: #e30a17; color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(227,10,23,0.3); }
         .flag-icon { font-size: 38px; color: white; font-weight: bold; line-height: 1; user-select: none; flex-shrink: 0; }
         #header-text { text-align: left; }
         #header h2 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: bold; }
         #header p { margin: 3px 0 0 0; font-size: 12px; color: #ffccd0; font-weight: bold; }
-        #chat-container { flex: 1; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 15px; overflow-y: auto; margin-bottom: 15px; }
-        .message { margin: 10px 0; padding: 12px; border-radius: 8px; max-width: 85%; line-height: 1.4; font-size: 15px; }
-        .user-msg { background-color: #e30a17; color: white; margin-left: auto; text-align: right; border-bottom-right-radius: 0; }
-        .ai-msg { background-color: #e4e6eb; color: #1c1e21; border-bottom-left-radius: 0; }
+        
+        /* OKUNABİLİRLİĞİ ARTIRILMIŞ MODERN SOHBET ALANI */
+        #chat-container { flex: 1; background: rgba(255, 255, 255, 0.96); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); padding: 15px; overflow-y: auto; margin-bottom: 15px; backdrop-filter: blur(5px); }
+        .message { margin: 10px 0; padding: 12px; border-radius: 8px; max-width: 85%; line-height: 1.4; font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .user-msg { background-color: #e30a17; color: white; margin-left: auto; text-align: right; border-bottom-right-radius: 0; box-shadow: 0 2px 8px rgba(227,10,23,0.2); }
+        .ai-msg { background-color: #f1f3f5; color: #1c1e21; border-bottom-left-radius: 0; border: 1px solid #e9ecef; }
+        
         #input-form { display: flex; gap: 8px; width: 100%; }
-        input { flex: 1; padding: 14px; border: 1px solid #ccd0d5; border-radius: 20px; font-size: 15px; outline: none; }
-        input:focus { border-color: #e30a17; }
-        button { padding: 0 20px; background-color: #e30a17; color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 15px; font-weight: bold; }
+        input { flex: 1; padding: 14px; border: 2px solid #ccd0d5; border-radius: 20px; font-size: 15px; outline: none; background: rgba(255, 255, 255, 0.95); transition: all 0.2s; }
+        input:focus { border-color: #e30a17; box-shadow: 0 0 8px rgba(227,10,23,0.2); }
+        button { padding: 0 25px; background-color: #e30a17; color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 15px; font-weight: bold; box-shadow: 0 3px 10px rgba(227,10,23,0.2); }
         button:active { background-color: #b3000c; }
-        .map-btn { display: inline-block; margin-top: 8px; padding: 8px 14px; background-color: #28a745; color: white; text-decoration: none; border-radius: 15px; font-size: 13px; font-weight: bold; }
+        .map-btn { display: inline-block; margin-top: 8px; padding: 8px 14px; background-color: #28a745; color: white; text-decoration: none; border-radius: 15px; font-size: 13px; font-weight: bold; box-shadow: 0 2px 6px rgba(40,167,69,0.2); }
         .map-btn:hover { background-color: #218838; }
     </style>
 </head>
@@ -35,7 +53,7 @@
 </div>
 
 <div id="chat-container">
-    <div class="message ai-msg">Merhaba! Ben Gülbahçesi Ortaokulu Yapay Zeka Asistanıyım. Okul idaresi, öğretmenler listemiz veya konumumuz hakkında her şeyi sorabilirsiniz. 😊</div>
+    <div class="message ai-msg">Merhaba! Ben Gülbahçesi Ortaokulu Yapay Zeka Asistanıyım. Okul binamız Zemin Kat + 3 Kattan oluşmaktadır. Okul idaresi, öğretmenler listemiz veya konumumuz hakkında her şeyi sorabilirsiniz. 😊</div>
 </div>
 
 <form id="input-form" onsubmit="event.preventDefault(); soruSor();">
@@ -46,13 +64,8 @@
 <script>
     const okulVerileri = [
         { anahtarKelimeler: ["merhaba", "selam", "sa", "slm"], cevap: "👋 Merhaba! Gülbahçesi Ortaokulu Bilgi Sistemine hoş geldiniz. Size nasıl yardımcı olabilirim?" },
-        { anahtarKelimeler: ["kurucu", "kim yapti", "gelistirici", "tasarimci", "yaratici", "kimin", "salih", "adiyaman"], cevap: "🚀 Bu yapay zeka sisteminin kurucusu ve geliştiricisi <b>Salih Adıyaman</b>'dır." },
-        
-        // ÖĞRETMEN SORGULARI TÜRKÇE KARAKTERSİZLEŞTİRİLDİ
-        {
-            anahtarKelimeler: ["ogretmenler", "ogretmen", "hocalar", "hoca listesi"],
-            cevap: "📋 <b>Gülbahçesi Ortaokulu Öğretmenlerimiz:</b><br>• Mikail Güney<br>• Sümeyye Altuğ<br>• Hasan Koç<br>• Hasan Oran<br>• Filiz Koç<br>• Derya Görür<br>• Cennet Yatgak<br><br>💡 Kendileriyle ders saatleri dışında 1. kattaki öğretmenler odasında görüşebilirsiniz."
-        },
+        { anahtarKelimeler: ["kurucu", "kim yaptı", "geliştirici", "tasarımcı", "yaratıcı", "kimin", "salih", "adiyaman"], cevap: "🚀 Bu yapay zeka sisteminin kurucusu ve geliştiricisi <b>Salih Adıyaman</b>'dır." },
+        { anahtarKelimeler: ["öğretmenler", "ogretmenler", "öğretmen kadrosu", "hocalar", "hoca listesi"], cevap: "📋 <b>Gülbahçesi Ortaokulu Öğretmenlerimiz:</b><br>• Mikail Güney<br>• Sümeyye Altuğ<br>• Hasan Koç<br>• Hasan Oran<br>• Filiz Koç<br>• Derya Görür<br>• Cennet Yatgak<br><br>💡 Kendileriyle ders saatleri dışında 1. kattaki öğretmenler odasında görüşebilirsiniz." },
         { anahtarKelimeler: ["mikail", "guney"], cevap: "👨‍🏫 <b>Mikail Güney:</b> Gülbahçesi Ortaokulu'nun değerli öğretmenlerindendir. Kendisini 1. kattaki öğretmenler odasında bulabilirsiniz." },
         { anahtarKelimeler: ["sumeyye", "altug"], cevap: "👩‍🏫 <b>Sümeyye Altuğ:</b> Gülbahçesi Ortaokulu'nun değerli öğretmenlerindendir. Kendisini 1. kattaki öğretmenler odasında bulabilirsiniz." },
         { anahtarKelimeler: ["hasan koc", "hasan kof"], cevap: "👨‍🏫 <b>Hasan Koç:</b> Okulumuzun kıymetli öğretmenlerindendir. Görüşmek için 1. kattaki öğretmenler odasını ziyaret edebilirsiniz." },
@@ -60,11 +73,10 @@
         { anahtarKelimeler: ["filiz", "fizil"], cevap: "👩‍🏫 <b>Filiz Koç:</b> Okulumuzun kıymetli öğretmenlerindendir. Kendisine ulaşmak için 1. kattaki öğretmenler odasına bakabilirsiniz." },
         { anahtarKelimeler: ["derya", "gorur"], cevap: "👩‍🏫 <b>Derya Görür:</b> Okulumuzun değerli öğretmenlerindendir. Kendisini 1. kattaki öğretmenler odasında bulabilirsiniz." },
         { anahtarKelimeler: ["cennet", "yatgak"], cevap: "👩‍🏫 <b>Cennet Yatgak:</b> Okulumuzun kıymetli öğretmenlerindendir. Kendisiyle görüşmek için 1. kattaki öğretmenler odasını ziyaret edebilirsiniz." },
-        
         { anahtarKelimeler: ["nerede", "adres", "konum", "ulasim"], cevap: "📍 <b>Adres:</b> Gülbahçesi Mah. 13302 Sok. No:1 Seyhan/ADANA<br><br>🚌 <b>Ulaşım:</b> 132 nolu Otobüs ya da Önderler dolmuşları ile ulaşabilirsiniz.<br><br><a href='https://google.com' target='_blank' class='map-btn'>🗺️ Google Haritalar'da Aç</a>" },
         { anahtarKelimeler: ["mudur yardimcisi", "mudur yrd"], cevap: "👤 Okulumuzda öğrencilerin takibini kolaylaştırmak amacıyla <b>her katta (1. Kat, 2. Kat ve 3. Kat) Müdür Yardımcısı Odası</b> bulunmaktadır." },
         { anahtarKelimeler: ["kac kat", "bina"], cevap: "🏢 Okul binamız Zemin Kat üzerine kurulmuş 1, 2 ve 3. katlardan (Zemin + 3 Kat) oluşmaktadır." },
-        { anahtarKelimeler: ["zemin kat"], cevap: "🚪 Zemin katta ana giriş holü, çok amaçlı salon ve teknik odalar yer almaktadır." },
+        { anahtarKelimeler: ["zemin kat"], cevap: "🚪 Zemin katta ana giriş holü, çok amaçlı salon ogle teknik odalar yer almaktadır." },
         { anahtarKelimeler: ["mudur odasi", "okul muduru", "erdem tari"], cevap: "👤 Okul Müdürümüz Erdem TARI'nın odası 1. kattadır. Kantinin hemen karşısında yer alır." },
         { anahtarKelimeler: ["ogretmenler odasi"], cevap: "👥 Öğretmenler odası 1. kattadır. Kantinin tam karşısında bulunmaktadır." },
         { anahtarKelimeler: ["kantin"], cevap: "🍔 Okul kantinimiz 1. kattadır. İdari odaların ve öğretmenler odasının tam karşısındadır." },
@@ -77,7 +89,6 @@
         { anahtarKelimeler: ["kiyafet", "forma"], cevap: "👕 Tüm öğrencilerin resmi okul formasıyla gelmesi zorunuludur." }
     ];
 
-    // TÜRKÇE HARFLERİ İNGİLİZCE HARFLERE ÇEVİREN ÖZEL MOTOR (HATA ÖNLEYİCİ)
     function turkceTemizle(metin) {
         return metin.toLowerCase()
             .replace(/ı/g, 'i')
@@ -91,13 +102,10 @@
 
     function yapayZekaCevapVer(kullaniciSorusu) {
         let temizSoru = turkceTemizle(kullaniciSorusu);
-        
         for (let veri of okulVerileri) {
             for (let kelime of veri.anahtarKelimeler) {
                 let temizKelime = turkceTemizle(kelime);
-                if (temizSoru.includes(temizKelime)) { 
-                    return veri.cevap; 
-                }
+                if (temizSoru.includes(temizKelime)) { return veri.cevap; }
             }
         }
         return "❌ Üzgünüm, bu bilgi Gülbahçesi Ortaokulu yerel veri tabanında bulunmuyor. Lütfen başka kelimelerle deneyin.";
@@ -124,3 +132,5 @@
 
 </body>
 </html>
+        
+        
