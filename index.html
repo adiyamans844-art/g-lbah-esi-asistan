@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gülbahçesi Ortaokulu Asistanı</title>
     <style>
-        /* CSS KODLARIYLA OLUŞTURULAN TEKNOLOJİK ARKA PLAN */
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
             background-color: #0b132b;
@@ -27,7 +26,6 @@
         #header h2 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: bold; }
         #header p { margin: 3px 0 0 0; font-size: 12px; color: #ffccd0; font-weight: bold; }
         
-        /* OKUNABİLİRLİĞİ ARTIRILMIŞ MODERN SOHBET ALANI */
         #chat-container { flex: 1; background: rgba(255, 255, 255, 0.96); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); padding: 15px; overflow-y: auto; margin-bottom: 15px; backdrop-filter: blur(5px); }
         .message { margin: 10px 0; padding: 12px; border-radius: 8px; max-width: 85%; line-height: 1.4; font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
         .user-msg { background-color: #e30a17; color: white; margin-left: auto; text-align: right; border-bottom-right-radius: 0; box-shadow: 0 2px 8px rgba(227,10,23,0.2); }
@@ -53,11 +51,11 @@
 </div>
 
 <div id="chat-container">
-    <div class="message ai-msg">Merhaba! Ben Gülbahçesi Ortaokulu Yapay Zeka Asistanıyım. Okul binamız Zemin Kat + 3 Kattan oluşmaktadır. Okul idaresi, öğretmenler listemiz veya konumumuz hakkında her şeyi sorabilirsiniz. 😊</div>
+    <div class="message ai-msg">Merhaba! Ben Gülbahçesi Ortaokulu Yapay Zeka Asistanıyım. Okul bilgileri dışında bana toplama, çıkarma ve çarpma işlemlerini de sorabilirsiniz! (Örn: 15 + 25, 45 topla 5, 6 kere 8) 😊</div>
 </div>
 
 <form id="input-form" onsubmit="event.preventDefault(); soruSor();">
-    <input type="text" id="user-input" placeholder="Okulumuz hakkında bir şey sorun..." autocomplete="off">
+    <input type="text" id="user-input" placeholder="Okulumuz hakkında sorun veya matematik işlemi yazın..." autocomplete="off">
     <button type="submit">Sor</button>
 </form>
 
@@ -76,11 +74,11 @@
         { anahtarKelimeler: ["nerede", "adres", "konum", "ulasim"], cevap: "📍 <b>Adres:</b> Gülbahçesi Mah. 13302 Sok. No:1 Seyhan/ADANA<br><br>🚌 <b>Ulaşım:</b> 132 nolu Otobüs ya da Önderler dolmuşları ile ulaşabilirsiniz.<br><br><a href='https://google.com' target='_blank' class='map-btn'>🗺️ Google Haritalar'da Aç</a>" },
         { anahtarKelimeler: ["mudur yardimcisi", "mudur yrd"], cevap: "👤 Okulumuzda öğrencilerin takibini kolaylaştırmak amacıyla <b>her katta (1. Kat, 2. Kat ve 3. Kat) Müdür Yardımcısı Odası</b> bulunmaktadır." },
         { anahtarKelimeler: ["kac kat", "bina"], cevap: "🏢 Okul binamız Zemin Kat üzerine kurulmuş 1, 2 ve 3. katlardan (Zemin + 3 Kat) oluşmaktadır." },
-        { anahtarKelimeler: ["zemin kat"], cevap: "🚪 Zemin katta ana giriş holü, çok amaçlı salon ogle teknik odalar yer almaktadır." },
+        { anahtarKelimeler: ["zemin kat"], cevap: "🚪 Zemin katta ana giriş holü, çok amaçlı salon ve teknik odalar yer almaktadır." },
         { anahtarKelimeler: ["mudur odasi", "okul muduru", "erdem tari"], cevap: "👤 Okul Müdürümüz Erdem TARI'nın odası 1. kattadır. Kantinin hemen karşısında yer alır." },
         { anahtarKelimeler: ["ogretmenler odasi"], cevap: "👥 Öğretmenler odası 1. kattadır. Kantinin tam karşısında bulunmaktadır." },
         { anahtarKelimeler: ["kantin"], cevap: "🍔 Okul kantinimiz 1. kattadır. İdari odaların ve öğretmenler odasının tam karşısındadır." },
-        { anahtarKelimeler: ["1. kat", "birinci kat"], cevap: "🏢 <b>1. Katta Bulunanlar:</b> Okul Müdürü odası, Müdür Yardımcısı odası, Öğretmenler odası ve Okul Kantini bu katta yer almaktadır." },
+        { anahtarKelimeler: ["1. kat", "birinci kat"], cevap: "🏢 <b>1. Katta Bulunanlar:</b> Okul Müdürü odası, Müdür Yardımcısı odası, Öğretmenler odası ogle Okul Kantini bu katta yer almaktadır." },
         { anahtarKelimeler: ["bilisim", "bilgisayar"], cevap: "💻 Okulumuzun Bilişim Teknolojileri Sınıfı 2. katta yer almaktadır." },
         { anahtarKelimeler: ["2. kat", "ikinci kat"], cevap: "🏢 <b>2. Katta Bulunanlar:</b> Bilişim sınıfı, Müdür Yardımcısı odası ve eğitim derslikleri bu katta yer alır." },
         { anahtarKelimeler: ["3. kat", "ucuncu kat"], cevap: "🏢 <b>3. Katta Bulunanlar:</b> Bu katta Müdür Yardımcısı odası ve öğrenci sınıfları yer almaktadır." },
@@ -100,37 +98,37 @@
             .trim();
     }
 
-    function yapayZekaCevapVer(kullaniciSorusu) {
-        let temizSoru = turkceTemizle(kullaniciSorusu);
-        for (let veri of okulVerileri) {
-            for (let kelime of veri.anahtarKelimeler) {
-                let temizKelime = turkceTemizle(kelime);
-                if (temizSoru.includes(temizKelime)) { return veri.cevap; }
+    // YENİ EKLEYECEĞİMİZ MATEMATİK MOTORU (HESAP MAKİNESİ)
+    function matematikHesapla(soru) {
+        let duzMetin = soru.toLowerCase()
+            .replace(/ile/g, '')
+            .replace(/topla/g, '+')
+            .replace(/cikar/g, '-')
+            .replace(/carp/g, '*')
+            .replace(/kere/g, '*')
+            .replace(/x/g, '*')
+            .replace(/tane/g, '*');
+
+        // Sayıları ve sembolleri ayıkla
+        let sayilar = duzMetin.match(/\d+/g);
+        
+        if (sayilar && sayilar.length >= 2) {
+            let s1 = parseInt(sayilar[0]);
+            let s2 = parseInt(sayilar[1]);
+            
+            if (duzMetin.includes('+') || soru.includes('toplam')) {
+                return `🔢 Matematik İşlemi Sonucu:<br><b>${s1} + ${s2} = ${s1 + s2}</b>`;
+            }
+            if (duzMetin.includes('-') || soru.includes('çıkar')) {
+                return `🔢 Matematik İşlemi Sonucu:<br><b>${s1} - ${s2} = ${s1 - s2}</b>`;
+            }
+            if (duzMetin.includes('*') || soru.includes('çarp')) {
+                return `🔢 Matematik İşlemi Sonucu:<br><b>${s1} × ${s2} = ${s1 * s2}</b>`;
             }
         }
-        return "❌ Üzgünüm, bu bilgi Gülbahçesi Ortaokulu yerel veri tabanında bulunmuyor. Lütfen başka kelimelerle deneyin.";
+        return null;
     }
 
-    function soruSor() {
-        let inputAlani = document.getElementById("user-input");
-        let soruMetni = inputAlani.value.trim();
-        if (soruMetni === "") return;
-        
-        let chatKutusu = document.getElementById("chat-container");
-        chatKutusu.innerHTML += `<div class="message user-msg">${soruMetni}</div>`;
-        
-        let aiCevabi = yapayZekaCevapVer(soruMetni);
-        
-        setTimeout(() => {
-            chatKutusu.innerHTML += `<div class="message ai-msg">${aiCevabi}</div>`;
-            chatKutusu.scrollTop = chatKutusu.scrollHeight;
-        }, 250);
-        
-        inputAlani.value = "";
-    }
-</script>
+    function yapayZekaCevapVer(kullaniciSorusu) {
+        // Önce sorunun bir matematik işlemi olup olmadığını kontrol et
 
-</body>
-</html>
-        
-        
