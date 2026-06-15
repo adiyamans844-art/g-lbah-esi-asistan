@@ -3,134 +3,789 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gülbahçesi Ortaokulu Asistanı</title>
+    <title>Mega World Manager 2026 - Ultra Edition</title>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    
     <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: #0b132b;
-            background-image: 
-                linear-gradient(90deg, rgba(227,10,23,0.03) 1px, transparent 1px),
-                linear-gradient(rgba(227,10,23,0.03) 1px, transparent 1px),
-                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.01) 1px, transparent 1px);
-            background-size: 20px 20px, 20px 20px, 40px 40px;
-            margin: 0; 
-            padding: 15px; 
-            display: flex; 
-            flex-direction: column; 
-            height: 95vh; 
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background-color: #0b0d11; color: #f1f2f6; padding: 6px; font-size: 13px; -webkit-user-select: none; user-select: none; }
+        .container { max-width: 520px; margin: 0 auto; background: #131722; border-radius: 16px; padding: 12px; min-height: 96vh; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #22293a; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
         
-        #header { display: flex; align-items: center; justify-content: center; gap: 15px; background: #e30a17; color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(227,10,23,0.3); }
-        .flag-icon { font-size: 38px; color: white; font-weight: bold; line-height: 1; user-select: none; flex-shrink: 0; }
-        #header-text { text-align: left; }
-        #header h2 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: bold; }
-        #header p { margin: 3px 0 0 0; font-size: 12px; color: #ffccd0; font-weight: bold; }
+        h1, h2, h3 { text-align: center; color: #00d2d3; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        h1 { font-size: 18px; text-shadow: 0 0 8px rgba(0,210,211,0.3); }
+        h2 { font-size: 15px; }
+        h3 { font-size: 13px; color: #84817a; }
         
-        #chat-container { flex: 1; background: rgba(255, 255, 255, 0.96); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); padding: 15px; overflow-y: auto; margin-bottom: 15px; backdrop-filter: blur(5px); }
-        .message { margin: 10px 0; padding: 12px; border-radius: 8px; max-width: 85%; line-height: 1.4; font-size: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .user-msg { background-color: #e30a17; color: white; margin-left: auto; text-align: right; border-bottom-right-radius: 0; box-shadow: 0 2px 8px rgba(227,10,23,0.2); }
-        .ai-msg { background-color: #f1f3f5; color: #1c1e21; border-bottom-left-radius: 0; border: 1px solid #e9ecef; }
+        .screen { display: none; flex-grow: 1; }
+        .active { display: flex; flex-direction: column; }
         
-        #input-form { display: flex; gap: 8px; width: 100%; }
-        input { flex: 1; padding: 14px; border: 2px solid #ccd0d5; border-radius: 20px; font-size: 15px; outline: none; background: rgba(255, 255, 255, 0.95); transition: all 0.2s; }
-        input:focus { border-color: #e30a17; box-shadow: 0 0 8px rgba(227,10,23,0.2); }
-        button { padding: 0 25px; background-color: #e30a17; color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 15px; font-weight: bold; box-shadow: 0 3px 10px rgba(227,10,23,0.2); }
-        button:active { background-color: #b3000c; }
-        .map-btn { display: inline-block; margin-top: 8px; padding: 8px 14px; background-color: #28a745; color: white; text-decoration: none; border-radius: 15px; font-size: 13px; font-weight: bold; box-shadow: 0 2px 6px rgba(40,167,69,0.2); }
-        .map-btn:hover { background-color: #218838; }
+        button { background: #00d2d3; color: #131722; border: none; padding: 11px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; width: 100%; margin-top: 5px; box-shadow: 0 3px 6px rgba(0,210,211,0.15); transition: 0.1s; }
+        button:active { transform: scale(0.98); background: #00b8b8; }
+        button:disabled { background: #2c3545; color: #57606f; cursor: not-allowed; box-shadow: none; }
+        
+        /* Google Butonu Stili */
+        .btn-google { background: #ffffff; color: #757575; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #ddd; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn-google:active { background: #eeeeee; }
+        .btn-google img { width: 18px; height: 18px; }
+
+        /* Kullanıcı Profil Alanı */
+        .user-profile-box { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.2); padding: 4px 8px; border-radius: 20px; }
+        .user-avatar { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #00d2d3; }
+
+        select { background: #1e2538; color: #f1f2f6; border: 1px solid #2c3545; padding: 8px; border-radius: 6px; width: 100%; margin-bottom: 8px; font-size: 12px; font-weight: bold; outline: none; }
+        .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #1e2538; border-radius: 10px; margin-top: 10px; padding: 4px; gap: 4px; border: 1px solid #2c3545; }
+        .tab-btn { background: transparent; color: #84817a; padding: 8px 2px; font-size: 11px; text-align: center; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; margin: 0; box-shadow: none; }
+        .tab-btn.active-tab { background: #00d2d3; color: #131722; }
+
+        .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; overflow-y: auto; max-height: 50vh; padding-right: 2px; }
+        .team-grid::-webkit-scrollbar { width: 3px; }
+        .team-grid::-webkit-scrollbar-thumb { background: #2c3545; border-radius: 4px; }
+        .team-card { background: #1e2538; padding: 10px; text-align: center; border-radius: 8px; border: 2px solid #2c3545; cursor: pointer; }
+        .team-card.selected { border-color: #00d2d3; background: #0f343a; }
+        .team-league-tag { font-size: 9px; display: inline-block; padding: 1px 4px; border-radius: 3px; margin-top: 3px; font-weight: bold; }
+        
+        .lg-sl { background: #ff9f43; color: #fff; }
+        .lg-pl { background: #5f27cd; color: #fff; }
+        .lg-ll { background: #ee5253; color: #fff; }
+        .lg-l1 { background: #10ac84; color: #fff; }
+
+        .user-bar { background: #1e2538; padding: 8px 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; border-left: 4px solid #00d2d3; border-top: 1px solid #2c3545; }
+        .fin-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; }
+        .budget-euro { color: #ffff4d; }
+        .budget-usd { color: #2ecc71; }
+        .budget-gold { color: #f1c40f; }
+
+        .item-list { flex-grow: 1; overflow-y: auto; max-height: 44vh; padding-right: 2px; margin-top: 4px; }
+        .item-list::-webkit-scrollbar { width: 4px; }
+        .item-list::-webkit-scrollbar-thumb { background: #2c3545; border-radius: 10px; }
+        
+        .player-row { background: #1e2538; padding: 8px 10px; border-radius: 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #2c3545; }
+        .player-info { display: flex; flex-direction: column; gap: 2px; }
+        .badge { display: inline-block; padding: 1px 4px; font-size: 9px; font-weight: bold; border-radius: 3px; margin-right: 4px; color: #fff; text-align: center; min-width: 28px; }
+        .badge-kl { background: #ff4d4d; } .badge-def { background: #2e86de; } .badge-os { background: #f1c40f; color: #111; } .badge-for { background: #10ac84; }
+        .ovr-rating { font-weight: bold; color: #ffff4d; font-size: 13px; background: rgba(255,255,77,0.1); padding: 1px 5px; border-radius: 4px; }
+        
+        table { width: 100%; border-collapse: collapse; background: #1e2538; border-radius: 8px; overflow: hidden; font-size: 11px; border: 1px solid #2c3545; }
+        th, td { padding: 6px 4px; text-align: center; border-bottom: 1px solid #2c3545; }
+        th { background: #252e45; color: #00d2d3; font-weight: bold; }
+        .user-row { background: #0f343a !important; font-weight: bold; color: #00d2d3; }
+
+        .scoreboard { background: #0a0c10; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 10px; border: 1px solid #2c3545; }
+        .score { font-size: 28px; font-weight: bold; color: #ffff4d; margin: 4px 0; letter-spacing: 2px; }
+        .commentary { background: #0a0c10; height: 130px; overflow-y: auto; padding: 8px; border-radius: 6px; font-size: 11px; display: flex; flex-direction: column-reverse; border: 1px solid #2c3545; line-height: 1.4; }
+        .c-line { margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px dashed #1e2538; }
+        .c-goal { color: #ffff4d; font-weight: bold; }
+
+        .borsa-card { background: #1e2538; padding: 10px; border-radius: 8px; border: 1px solid #2c3545; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .msg-item { background: #1e2538; border-left: 3px solid #e74c3c; padding: 8px; border-radius: 6px; margin-bottom: 6px; font-size: 11px; text-align: left; }
+        .museum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+        .trophy-card { background: #1e2538; border: 1px solid #ffff4d; border-radius: 8px; padding: 8px; text-align: center; font-size: 11px; color: #ffff4d; }
     </style>
 </head>
 <body>
 
-<div id="header">
-    <div class="flag-icon">☪︎</div>
-    <div id="header-text">
-        <h2>Gülbahçesi Ortaokulu</h2>
-        <p>Yapay Zeka Bilgi Asistanı</p>
+<div class="container">
+    <div id="scr-auth" class="screen active" style="justify-content: center; align-items: center; text-align: center; gap: 20px;">
+        <h1>MEGA WORLD MANAGER</h1>
+        <p style="color: #84817a; max-width: 80%;">Kulübünüzün başına geçmek ve ilerlemenizi kaydetmek için giriş yapın.</p>
+        <button class="btn-google" onclick="loginWithGoogle()">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_\"Circles\"_Sign-In_Logo.svg" alt="Google">
+            Google ile Giriş Yap / Kaydol
+        </button>
+        <div id="auth-status" style="color: #ff4d4d; font-size: 11px; padding: 0 10px;"></div>
+    </div>
+
+    <div id="scr-setup" class="screen">
+        <h1>MEGA WORLD MANAGER</h1>
+        <h3>Yerel Ligini Seç ve Yönetime Geç</h3>
+        <div style="margin-top:8px;">
+            <select id="setup-league-filter" onchange="filterSetupTeams()">
+                <option value="Süper Lig">Trendyol Süper Lig</option>
+                <option value="Premier League">English Premier League</option>
+                <option value="La Liga">La Liga Santander</option>
+                <option value="Ligue 1">Ligue 1 McDonald's</option>
+            </select>
+        </div>
+        <div class="team-grid" id="setup-teams"></div>
+        <button style="margin-top:10px; padding:12px; font-size:14px;" onclick="startGame()">Kulübün Başına Geç</button>
+    </div>
+
+    <div id="scr-main" class="screen">
+        <div class="user-bar">
+            <div style="display:flex; justify-content:space-between; align-items: center; font-size:13px;">
+                <div>
+                    <span id="bar-team-name" style="color:#00d2d3; font-weight: bold;">Takım</span>
+                    <span id="bar-league-name" style="font-size:11px; color:#84817a; margin-left: 5px;">Lig</span>
+                </div>
+                <div class="user-profile-box">
+                    <img id="user-photo" class="user-avatar" src="" alt="">
+                    <span id="user-display-name" style="font-size:11px; font-weight:bold;">Oyuncu</span>
+                </div>
+            </div>
+            <div class="fin-row">
+                <span>Euro: <span class="budget-euro" id="bar-euro">1B €</span></span>
+                <span>Dolar: <span class="budget-usd" id="bar-usd">1B $</span></span>
+                <span>Altın: <span class="budget-gold" id="bar-gold">1000 Altın</span></span>
+            </div>
+        </div>
+
+        <div id="sub-squad" class="sub-view">
+            <h3>Kadro Derinliği</h3>
+            <div style="display:flex; justify-content:space-around; margin:6px 0; background:#1e2538; padding:6px; border-radius:6px; font-size:11px; border:1px solid #2c3545;">
+                <span>Hücum: <b id="team-att-power" style="color:#10ac84">0</b></span>
+                <span>Savunma: <b id="team-def-power" style="color:#2e86de">0</b></span>
+                <span>Kadro: <b id="team-count" style="color:#00d2d3">0</b></span>
+            </div>
+            <div class="item-list" id="squad-list"></div>
+        </div>
+
+        <div id="sub-league" class="sub-view" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 id="league-title-text">Lig Tablosu</h3>
+                <span id="league-week" style="color:#00d2d3; font-weight:bold;">Hafta: 1/12</span>
+            </div>
+            <div style="max-height:32vh; overflow-y:auto; border-radius:8px; border:1px solid #2c3545;">
+                <table>
+                    <thead><tr><th>S</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th></tr></thead>
+                    <tbody id="league-body"></tbody>
+                </table>
+            </div>
+            <div style="margin-top:6px; background:#1e2538; padding:8px; border-radius:8px; text-align:center; border:1px solid #2c3545;">
+                <p style="font-size:10px; color:#84817a;">Sıradaki Rakip:</p>
+                <p id="next-opp-text" style="font-weight:bold; font-size:13px; margin:2px 0; color:#fff;"></p>
+                <button onclick="startMatchSimulation()">Haftalık Maçları Oynat</button>
+            </div>
+        </div>
+
+        <div id="sub-transfer" class="sub-view" style="display:none;">
+            <h3>Küresel Transfer Borsası</h3>
+            <select id="market-league-filter" onchange="updateUI()">
+                <option value="ALL">Tüm Liglerden Oyuncular</option>
+                <option value="Süper Lig">Süper Lig</option>
+                <option value="Premier League">Premier League</option>
+                <option value="La Liga">La Liga</option>
+                <option value="Ligue 1">Ligue 1</option>
+            </select>
+            <div class="item-list" id="market-list"></div>
+        </div>
+
+        <div id="sub-borsa" class="sub-view" style="display:none;">
+            <h3>Finansal Piyasalar (Haftalık Değişir)</h3>
+            <div style="margin-bottom:8px; font-size:11px; color:#84817a; text-align:center;">İşlemler Euro (€) tabanlı gerçekleştirilir.</div>
+            
+            <div class="borsa-card">
+                <div>
+                    <b style="color:#2ecc71;">Amerikan Doları ($)</b><br>
+                    <span>Anlık Kur: <span id="rate-usd" style="color:#ffff4d">0.92 €</span></span>
+                </div>
+                <div style="display:flex; gap:4px;">
+                    <button style="padding:6px; width:60px; margin:0;" onclick="tradeAsset('BUY_USD')">Al</button>
+                    <button style="padding:6px; width:60px; margin:0; background:#ee5253; color:#fff;" onclick="tradeAsset('SELL_USD')">Sat</button>
+                </div>
+            </div>
+
+            <div class="borsa-card">
+                <div>
+                    <b style="color:#f1c40f;">Has Altın (Külçe)</b><br>
+                    <span>Anlık Fiyat: <span id="rate-gold" style="color:#ffff4d">75,000 €</span></span>
+                </div>
+                <div style="display:flex; gap:4px;">
+                    <button style="padding:6px; width:60px; margin:0;" onclick="tradeAsset('BUY_GOLD')">Al</button>
+                    <button style="padding:6px; width:60px; margin:0; background:#ee5253; color:#fff;" onclick="tradeAsset('SELL_GOLD')">Sat</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="sub-academy" class="sub-view" style="display:none;">
+            <h3>Alt Yapı Akademisi</h3>
+            <div style="background:#1e2538; padding:10px; border-radius:8px; border:1px solid #2c3545; text-align:center; margin-bottom:10px;">
+                <p>Mevcut Seviye: <b id="academy-level-txt" style="color:#00d2d3;">1</b></p>
+                <p style="font-size:11px; color:#84817a; margin-bottom:6px;">Seviye arttıkça genç yetenek bulma şansı artar.</p>
+                <button id="academy-up-btn" style="background:#2ecc71; color:#fff;" onclick="upgradeAcademy()">Akademiyi Geliştir (50M €)</button>
+            </div>
+
+            <h3>Kupa Müzesi</h3>
+            <div class="museum-grid" id="museum-box">
+                <p style="color:#84817a; grid-column: 1/-1; text-align:center; font-size:11px; padding:10px;">Henüz kazanılmış kupa bulunmuyor.</p>
+            </div>
+        </div>
+
+        <div id="sub-messages" class="sub-view" style="display:none;">
+            <h3>Kulüp Mesaj Kutusu</h3>
+            <div class="item-list" id="message-box-list" style="max-height:55vh;"></div>
+        </div>
+
+        <div class="nav-tabs">
+            <button id="btn-tab-squad" class="tab-btn" onclick="switchTab('squad')">KADRO</button>
+            <button id="btn-tab-league" class="tab-btn" onclick="switchTab('league')">LİG</button>
+            <button id="btn-tab-transfer" class="tab-btn" onclick="switchTab('transfer')">TRANSFER</button>
+            <button id="btn-tab-borsa" class="tab-btn" onclick="switchTab('borsa')">BORSA</button>
+            <button id="btn-tab-academy" class="tab-btn" onclick="switchTab('academy')">AKADEMİ</button>
+            <button id="btn-tab-messages" class="tab-btn" onclick="switchTab('messages')">MESAJ (1)</button>
+        </div>
+    </div>
+
+    <div id="scr-match" class="screen">
+        <h2>Canlı Skor Merkezi</h2>
+        <div class="scoreboard">
+            <div id="m-teams" style="color:#84817a; font-size:12px; font-weight:bold;"></div>
+            <div class="score" id="m-score">0 - 0</div>
+            <div id="m-timer" style="color:#ff4d4d; font-weight:bold; font-size:14px;">00:00</div>
+        </div>
+        <div class="commentary" id="m-commentary"></div>
+        <button id="m-end-btn" style="display:none;" onclick="endMatchAndReturn()">Günü Tamamla & Dön</button>
     </div>
 </div>
 
-<div id="chat-container">
-    <div class="message ai-msg">Merhaba! Ben Gülbahçesi Ortaokulu Yapay Zeka Asistanıyım. Okul bilgileri dışında bana toplama, çıkarma ve çarpma işlemlerini de sorabilirsiniz! (Örn: 15 + 25, 45 topla 5, 6 kere 8) 😊</div>
-</div>
-
-<form id="input-form" onsubmit="event.preventDefault(); soruSor();">
-    <input type="text" id="user-input" placeholder="Okulumuz hakkında sorun veya matematik işlemi yazın..." autocomplete="off">
-    <button type="submit">Sor</button>
-</form>
-
 <script>
-    const okulVerileri = [
-        { anahtarKelimeler: ["merhaba", "selam", "sa", "slm"], cevap: "👋 Merhaba! Gülbahçesi Ortaokulu Bilgi Sistemine hoş geldiniz. Size nasıl yardımcı olabilirim?" },
-        { anahtarKelimeler: ["kurucu", "kim yaptı", "geliştirici", "tasarımcı", "yaratıcı", "kimin", "salih", "adiyaman"], cevap: "🚀 Bu yapay zeka sisteminin kurucusu ve geliştiricisi <b>Salih Adıyaman</b>'dır." },
-        { anahtarKelimeler: ["öğretmenler", "ogretmenler", "öğretmen kadrosu", "hocalar", "hoca listesi"], cevap: "📋 <b>Gülbahçesi Ortaokulu Öğretmenlerimiz:</b><br>• Mikail Güney<br>• Sümeyye Altuğ<br>• Hasan Koç<br>• Hasan Oran<br>• Filiz Koç<br>• Derya Görür<br>• Cennet Yatgak<br><br>💡 Kendileriyle ders saatleri dışında 1. kattaki öğretmenler odasında görüşebilirsiniz." },
-        { anahtarKelimeler: ["mikail", "guney"], cevap: "👨‍🏫 <b>Mikail Güney:</b> Gülbahçesi Ortaokulu'nun değerli öğretmenlerindendir. Kendisini 1. kattaki öğretmenler odasında bulabilirsiniz." },
-        { anahtarKelimeler: ["sumeyye", "altug"], cevap: "👩‍🏫 <b>Sümeyye Altuğ:</b> Gülbahçesi Ortaokulu'nun değerli öğretmenlerindendir. Kendisini 1. kattaki öğretmenler odasında bulabilirsiniz." },
-        { anahtarKelimeler: ["hasan koc", "hasan kof"], cevap: "👨‍🏫 <b>Hasan Koç:</b> Okulumuzun kıymetli öğretmenlerindendir. Görüşmek için 1. kattaki öğretmenler odasını ziyaret edebilirsiniz." },
-        { anahtarKelimeler: ["hasan oran"], cevap: "👨‍🏫 <b>Hasan Oran:</b> Okulumuzun değerli öğretmenlerindendir. Kendisini 1. kattaki öğretmenler odasında bulabilirsiniz." },
-        { anahtarKelimeler: ["filiz", "fizil"], cevap: "👩‍🏫 <b>Filiz Koç:</b> Okulumuzun kıymetli öğretmenlerindendir. Kendisine ulaşmak için 1. kattaki öğretmenler odasına bakabilirsiniz." },
-        { anahtarKelimeler: ["derya", "gorur"], cevap: "👩‍🏫 <b>Derya Görür:</b> Okulumuzun değerli öğretmenlerindendir. Kendisini 1. kattaki öğretmenler odasında bulabilirsiniz." },
-        { anahtarKelimeler: ["cennet", "yatgak"], cevap: "👩‍🏫 <b>Cennet Yatgak:</b> Okulumuzun kıymetli öğretmenlerindendir. Kendisiyle görüşmek için 1. kattaki öğretmenler odasını ziyaret edebilirsiniz." },
-        { anahtarKelimeler: ["nerede", "adres", "konum", "ulasim"], cevap: "📍 <b>Adres:</b> Gülbahçesi Mah. 13302 Sok. No:1 Seyhan/ADANA<br><br>🚌 <b>Ulaşım:</b> 132 nolu Otobüs ya da Önderler dolmuşları ile ulaşabilirsiniz.<br><br><a href='https://google.com' target='_blank' class='map-btn'>🗺️ Google Haritalar'da Aç</a>" },
-        { anahtarKelimeler: ["mudur yardimcisi", "mudur yrd"], cevap: "👤 Okulumuzda öğrencilerin takibini kolaylaştırmak amacıyla <b>her katta (1. Kat, 2. Kat ve 3. Kat) Müdür Yardımcısı Odası</b> bulunmaktadır." },
-        { anahtarKelimeler: ["kac kat", "bina"], cevap: "🏢 Okul binamız Zemin Kat üzerine kurulmuş 1, 2 ve 3. katlardan (Zemin + 3 Kat) oluşmaktadır." },
-        { anahtarKelimeler: ["zemin kat"], cevap: "🚪 Zemin katta ana giriş holü, çok amaçlı salon ve teknik odalar yer almaktadır." },
-        { anahtarKelimeler: ["mudur odasi", "okul muduru", "erdem tari"], cevap: "👤 Okul Müdürümüz Erdem TARI'nın odası 1. kattadır. Kantinin hemen karşısında yer alır." },
-        { anahtarKelimeler: ["ogretmenler odasi"], cevap: "👥 Öğretmenler odası 1. kattadır. Kantinin tam karşısında bulunmaktadır." },
-        { anahtarKelimeler: ["kantin"], cevap: "🍔 Okul kantinimiz 1. kattadır. İdari odaların ve öğretmenler odasının tam karşısındadır." },
-        { anahtarKelimeler: ["1. kat", "birinci kat"], cevap: "🏢 <b>1. Katta Bulunanlar:</b> Okul Müdürü odası, Müdür Yardımcısı odası, Öğretmenler odası ve Okul Kantini bu katta yer almaktadır." },
-        { anahtarKelimeler: ["bilisim", "bilgisayar"], cevap: "💻 Okulumuzun Bilişim Teknolojileri Sınıfı 2. katta yer almaktadır." },
-        { anahtarKelimeler: ["2. kat", "ikinci kat"], cevap: "🏢 <b>2. Katta Bulunanlar:</b> Bilişim sınıfı, Müdür Yardımcısı odası ve eğitim derslikleri bu katta yer alır." },
-        { anahtarKelimeler: ["3. kat", "ucuncu kat"], cevap: "🏢 <b>3. Katta Bulunanlar:</b> Bu katta Müdür Yardımcısı odası ve öğrenci sınıfları yer almaktadır." },
-        { anahtarKelimeler: ["saat", "giris", "cikis"], cevap: "⏰ Derslerimiz sabah 08:30'da başlamakta ve öğleden sonra 15:05'te sona ermektedir." },
-        { anahtarKelimeler: ["sinav", "yazili"], cevap: "📝 MEB takvimine uygun ortak sınav tarihleri okul panolarında ilan edilir." },
-        { anahtarKelimeler: ["kiyafet", "forma"], cevap: "👕 Tüm öğrencilerin resmi okul formasıyla gelmesi zorunuludur." }
+    // --- SENİN KOPYALADIĞIN GERÇEK FIREBASE CONFIG BİLGİLERİN ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyCF37oHc5704jevUBmYI1NFkhoxiluqcZk",
+        authDomain: "megaworldmanager-f7418.firebaseapp.com",
+        projectId: "megaworldmanager-f7418",
+        storageBucket: "megaworldmanager-f7418.firebasestorage.app",
+        messagingSenderId: "733618607164",
+        appId: "1:733618607164:web:6a22137e15a93052f71f39"
+    };
+    
+    // Firebase'i başlatıyoruz
+    firebase.initializeApp(firebaseConfig);
+
+    let currentUser = null;
+
+    function loginWithGoogle() {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        document.getElementById("auth-status").innerText = "Google penceresi açılıyor, lütfen bekleyin...";
+        
+        firebase.auth().signInWithPopup(provider)
+            .then((result) => {
+                handleSuccessfulAuth(result.user);
+            })
+            .catch((error) => {
+                document.getElementById("auth-status").innerText = "Giriş Başarısız! Firebase Konsolundan Authentication -> Sign-in Method kısmından Google'ı aktif ettiğinizden emin olun. Hata: " + error.message;
+            });
+    }
+
+    function handleSuccessfulAuth(user) {
+        currentUser = user;
+        // Profil barını Google'dan gelen bilgilerle güncelliyoruz
+        document.getElementById("user-display-name").innerText = user.displayName || "Oyuncu";
+        document.getElementById("user-photo").src = user.photoURL || "https://via.placeholder.com/150";
+        
+        // Giriş ekranını kapat, Takım seçme ekranını aç
+        document.getElementById("scr-auth").classList.remove("active");
+        document.getElementById("scr-setup").classList.add("active");
+        filterSetupTeams();
+    }
+
+    // --- OYUN LOGIC DEĞİŞKENLERİ ---
+    let finance = {
+        euro: 1000000000,
+        usd: 1000000000,
+        gold: 1000,
+        usdRate: 0.92,
+        goldRate: 75000
+    };
+
+    let academyLevel = 1;
+    let trophies = [];
+    let messages = [
+        { text: "Kulübün başına hoş geldiniz! Başkan olarak 1 Milyar Euro, 1 Milyar Dolar ve 1000 Altın bütçeniz hazır.", type: "system" }
     ];
 
-    function turkceTemizle(metin) {
-        return metin.toLowerCase()
-            .replace(/ı/g, 'i')
-            .replace(/ğ/g, 'g')
-            .replace(/ü/g, 'u')
-            .replace(/ş/g, 's')
-            .replace(/ö/g, 'o')
-            .replace(/ç/g, 'c')
-            .trim();
-    }
+    let teams = [
+        // Süper Lig
+        { id: 1, name: "Galatasaray", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 2, name: "Fenerbahçe", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 3, name: "Beşiktaş", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 4, name: "Trabzonspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 5, name: "Başakşehir FK", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 6, name: "Eyüpspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 7, name: "Antalyaspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 8, name: "Samsunspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 9, name: "Göztepe SK", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 10, name: "Konyaspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 11, name: "Sivasspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 12, name: "Alanyaspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 13, name: "Rizespor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
 
-    function matematikHesapla(soru) {
-        let duzMetin = soru.toLowerCase()
-            .replace(/ile/g, '')
-            .replace(/topla/g, '+')
-            .replace(/cikar/g, '-')
-            .replace(/carp/g, '*')
-            .replace(/kere/g, '*')
-            .replace(/x/g, '*')
-            .replace(/tane/g, '*');
+        // Premier League
+        { id: 14, name: "Manchester City", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 15, name: "Arsenal FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 16, name: "Liverpool FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 17, name: "Chelsea FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 18, name: "Manchester United", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 19, name: "Tottenham Hotspur", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 20, name: "Aston Villa", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 21, name: "Newcastle United", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 22, name: "West Ham United", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 23, name: "Brighton & Hove", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 24, name: "Everton FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 25, name: "Leicester City", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 26, name: "Fulham FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
 
-        let sayilar = duzMetin.match(/\d+/g);
+        // La Liga
+        { id: 27, name: "Real Madrid", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 28, name: "FC Barcelona", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 29, name: "Atlético Madrid", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 30, name: "Real Sociedad", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 31, name: "Villarreal CF", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 32, name: "Real Betis", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 33, name: "Sevilla FC", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 34, name: "Athletic Bilbao", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 35, name: "Girona FC", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 36, name: "Valencia CF", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 37, name: "Celta Vigo", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 38, name: "CA Osasuna", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+
+        // Ligue 1
+        { id: 39, name: "Paris Saint-Germain", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 40, name: "AS Monaco", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 41, name: "Olympique Marseille", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 42, name: "Olympique Lyon", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 43, name: "Lille OSC", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 44, name: "Stade Rennais", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 45, name: "OGC Nice", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 46, name: "RC Lens", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 47, name: "Stade Reims", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 48, name: "Strasbourg", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 49, name: "Stade Brestois", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 50, name: "FC Nantes", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 }
+    ];
+
+    let players = [
+        { id: 1, name: "Fernando Muslera", pos: "KL", ovr: 82, price: 5000000, teamId: 1 },
+        { id: 2, name: "Victor Osimhen", pos: "FOR", ovr: 89, price: 80000000, teamId: 1 },
+        { id: 3, name: "Mauro Icardi", pos: "FOR", ovr: 84, price: 25000000, teamId: 1 },
+        { id: 4, name: "Fred Rodrigues", pos: "OS", ovr: 82, price: 15000000, teamId: 2 },
+        { id: 5, name: "Youssef En-Nesyri", pos: "FOR", ovr: 81, price: 22000000, teamId: 2 },
+        { id: 6, name: "Rafa Silva", pos: "OS", ovr: 83, price: 16000000, teamId: 3 },
+        { id: 7, name: "Ciro Immobile", pos: "FOR", ovr: 10, price: 10000000, teamId: 3 },
+        { id: 8, name: "Uğurcan Çakır", pos: "KL", ovr: 80, price: 9000000, teamId: 4 },
+        { id: 9, name: "Erling Haaland", pos: "FOR", ovr: 92, price: 160000000, teamId: 14 },
+        { id: 10, name: "Kevin De Bruyne", pos: "OS", ovr: 90, price: 60000000, teamId: 14 },
+        { id: 11, name: "Bukayo Saka", pos: "FOR", ovr: 88, price: 110000000, teamId: 15 },
+        { id: 12, name: "Mohamed Salah", pos: "FOR", ovr: 89, price: 70000000, teamId: 16 },
+        { id: 13, name: "Kylian Mbappé", pos: "FOR", ovr: 92, price: 170000000, teamId: 27 },
+        { id: 14, name: "Jude Bellingham", pos: "OS", ovr: 90, price: 140000000, teamId: 27 },
+        { id: 15, name: "Lamine Yamal", pos: "FOR", ovr: 87, price: 120000000, teamId: 28 },
+        { id: 16, name: "Ousmane Dembélé", pos: "FOR", ovr: 85, price: 55000000, teamId: 39 }
+    ];
+
+    const namesPool = ["Alper", "Mert", "Derin", "Arda", "Can", "Burak", "Kaan", "Bora", "Emre", "Deniz", "John", "David", "Lucas", "Marc", "Alex", "Pierre", "Rodrigo", "Leo", "Antoine", "Sandro"];
+    const surnamesPool = ["Yılmaz", "Kaya", "Demir", "Çelik", "Smith", "Jones", "Garcia", "Martins", "Silva", "Dupont", "Müller", "Gomez", "Fernandez", "Öztürk", "Aydın", "Russo", "Becker"];
+    const positions = ["KL", "DEF", "OS", "FOR"];
+
+    function generateRemainingPlayers() {
+        let currentCount = players.length;
+        let totalTarget = 360;
         
-        if (sayilar && sayilar.length >= 2) {
-            let s1 = parseInt(sayilar[0]);
-            let s2 = parseInt(sayilar[1]);
-            
-            if (duzMetin.includes('+') || soru.includes('toplam')) {
-                return `🔢 Matematik İşlemi Sonucu:<br><b>${s1} + ${s2} = ${s1 + s2}</b>`;
-            }
-            if (duzMetin.includes('-') || soru.includes('çıkar')) {
-                return `🔢 Matematik İşlemi Sonucu:<br><b>${s1} - ${s2} = ${s1 - s2}</b>`;
-            }
-            if (duzMetin.includes('*') || soru.includes('çarp')) {
-                return `🔢 Matematik İşlemi Sonucu:<br><b>${s1} × ${s2} = ${s1 * s2}</b>`;
-            }
+        for (let i = currentCount + 1; i <= totalTarget; i++) {
+            let randName = namesPool[Math.floor(Math.random() * namesPool.length)] + " " + surnamesPool[Math.floor(Math.random() * surnamesPool.length)];
+            let randPos = positions[Math.floor(Math.random() * positions.length)];
+            let randOvr = Math.floor(Math.random() * 20) + 70;
+            let randPrice = (randOvr - 65) * 2000000 + Math.floor(Math.random() * 5000000);
+            let targetTeamId = (i % 50) + 1; 
+
+            players.push({ id: i, name: randName, pos: randPos, ovr: randOvr, price: randPrice, teamId: targetTeamId });
         }
-        return null;
     }
 
-    function yapayZekaCevapVer(kullaniciSorusu) {
-        let matSonuc = matematikHesapla(kullaniciSorusu);
-        if (matSonuc !== null) {
-            return matSonuc;
+    generateRemainingPlayers();
+
+    let userTeamId = null;
+    let userLeague = "";
+    let currentWeek = 1;
+    let schedules = {};
+    let matchInterval = null;
+    let currentTab = "squad";
+
+    function filterSetupTeams() {
+        const filterVal = document.getElementById("setup-league-filter").value;
+        const grid = document.getElementById("setup-teams");
+        grid.innerHTML = "";
+        
+        teams.forEach(t => {
+            if(t.league === filterVal) {
+                const card = document.createElement("div");
+                card.className = "team-card";
+                card.id = `setup-t-${t.id}`;
+                if(t.id === userTeamId) card.classList.add("selected");
+                card.innerHTML = `<b>${t.name}</b><br><span class="team-league-tag ${t.lClass}">${t.league}</span>`;
+                card.onclick = () => {
+                    document.querySelectorAll(".team-grid .team-card").forEach(c => c.classList.remove("selected"));
+                    card.classList.add("selected");
+                    userTeamId = t.id;
+                    userLeague = t.league;
+                };
+                grid.appendChild(card);
+            }
+        });
+    }
+
+    function calculateTeamPowers() {
+        teams.forEach(t => {
+            let teamPlayers = players.filter(p => p.teamId === t.id);
+            if(teamPlayers.length === 0) { t.att = 65; t.def = 65; return; }
+            
+            let attSum = 0, attCount = 0, defSum = 0, defCount = 0;
+            teamPlayers.forEach(p => {
+                if(p.pos === "FOR" || p.pos === "OS") { attSum += p.ovr; attCount++; }
+                if(p.pos === "DEF" || p.pos === "KL") { defSum += p.ovr; defCount++; }
+            });
+            t.att = Math.round(attSum / (attCount || 1));
+            t.def = Math.round(defSum / (defCount || 1));
+        });
+    }
+
+    function generateLeaguesSchedules() {
+        let leagues = ["Süper Lig", "Premier League", "La Liga", "Ligue 1"];
+        leagues.forEach(lg => {
+            let lgTeams = teams.filter(t => t.league === lg).map(t => t.id);
+            if (lgTeams.length % 2 !== 0) lgTeams.push(-1); 
+            
+            let numTeams = lgTeams.length;
+            let rounds = numTeams - 1;
+            schedules[lg] = [];
+
+            for (let r = 0; r < rounds; r++) {
+                let roundMatches = [];
+                for (let i = 0; i < numTeams / 2; i++) {
+                    if (lgTeams[i] !== -1 && lgTeams[numTeams - 1 - i] !== -1) {
+                        roundMatches.push({ home: lgTeams[i], away: lgTeams[numTeams - 1 - i] });
+                    }
+                }
+                schedules[lg].push(roundMatches);
+                lgTeams.splice(1, 0, lgTeams.pop());
+            }
+        });
+    }
+
+    function startGame() {
+        if(userTeamId === null) { alert("Lütfen yönetmek istediğin kulübü seç!"); return; }
+        calculateTeamPowers();
+        generateLeaguesSchedules();
+        document.getElementById("scr-setup").classList.remove("active");
+        document.getElementById("scr-main").classList.add("active");
+        switchTab("squad");
+    }
+
+    function switchTab(tabName) {
+        currentTab = tabName;
+        document.querySelectorAll(".sub-view").forEach(v => v.style.display = "none");
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active-tab"));
+        
+        document.getElementById(`sub-${tabName}`).style.display = "block";
+        document.getElementById(`btn-tab-${tabName}`).classList.add("active-tab");
+        updateUI();
+    }
+
+    function createPlayerRow(p, isMarket) {
+        const row = document.createElement("div");
+        row.className = "player-row";
+        const badgeClass = `badge-${p.pos.toLowerCase()}`;
+        const formattedPrice = (p.price / 1000000).toFixed(1) + "M €";
+        
+        let buttonHTML = "";
+        if (isMarket) {
+            buttonHTML = `<button style="width:65px; padding:6px 2px; margin:0;" onclick="buyPlayer(${p.id})">Al</button>`;
+        } else {
+            buttonHTML = `<button style="width:65px; padding:6px 2px; margin:0; background:#ee5253; color:#fff;" onclick="sellPlayer(${p.id})">Sat</button>`;
         }
 
+        row.innerHTML = `
+            <div class="player-info">
+                <div><span class="badge ${badgeClass}">${p.pos}</span><b>${p.name}</b></div>
+                <div style="font-size:11px; color:#84817a;">Değer: <span style="color:#ffff4d">${formattedPrice}</span></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <span class="ovr-rating">${p.ovr}</span>
+                ${buttonHTML}
+            </div>
+        `;
+        return row;
+    }
 
+    function buyPlayer(playerId) {
+        let p = players.find(x => x.id === playerId);
+        if (finance.euro < p.price) {
+            alert("Bütçeniz bu transfer için yetersiz! Borsa sekmesinden Euro edinin.");
+            return;
+        }
+        finance.euro -= p.price;
+        p.teamId = userTeamId;
+        addMessage(`Yeni Transfer: ${p.name} (${p.pos}) kulübümüze katıldı.`, "transfer");
+        calculateTeamPowers();
+        updateUI();
+    }
+
+    function sellPlayer(playerId) {
+        let p = players.find(x => x.id === playerId);
+        let myPlayers = players.filter(pl => pl.teamId === userTeamId);
+        if (myPlayers.length <= 11) {
+            alert("İlk 11 kurabilmek için kadroda en az 11 oyuncu kalmalıdır!");
+            return;
+        }
+        finance.euro += Math.round(p.price * 0.85);
+        p.teamId = null;
+        addMessage(`${p.name} başarıyla satıldı, kasaya kaynak sağlandı.`, "transfer");
+        calculateTeamPowers();
+        updateUI();
+    }
+
+    function tradeAsset(action) {
+        if (action === 'BUY_USD') {
+            let cost = 1000000 * finance.usdRate;
+            if (finance.euro >= cost) { finance.euro -= cost; finance.usd += 1000000; } 
+            else { alert("Yetersiz Euro bütçesi!"); }
+        } else if (action === 'SELL_USD') {
+            if (finance.usd >= 1000000) { finance.usd -= 1000000; finance.euro += 1000000 * finance.usdRate; } 
+            else { alert("Yetersiz Dolar rezervi!"); }
+        } else if (action === 'BUY_GOLD') {
+            let cost = finance.goldRate;
+            if (finance.euro >= cost) { finance.euro -= cost; finance.gold += 1; } 
+            else { alert("Yetersiz Euro bütçesi!"); }
+        } else if (action === 'SELL_GOLD') {
+            if (finance.gold >= 1) { finance.gold -= 1; finance.euro += finance.goldRate; } 
+            else { alert("Yetersiz Altın rezervi!"); }
+        }
+        updateUI();
+    }
+
+    function upgradeAcademy() {
+        if (finance.euro >= 50000000) {
+            finance.euro -= 50000000;
+            academyLevel++;
+            document.getElementById("academy-level-txt").innerText = academyLevel;
+            addMessage(`Alt yapı akademisi seviye ${academyLevel} sürümüne yükseltildi.`, "academy");
+            alert("Akademi başarıyla geliştirildi!");
+        } else {
+            alert("Yetersiz Euro! 50M € gerekli.");
+        }
+        updateUI();
+    }
+
+    function addMessage(text, type) {
+        messages.unshift({ text: text, type: type });
+    }
+
+    function updateUI() {
+        let userTeam = teams.find(t => t.id === userTeamId);
+        if (!userTeam) return;
+
+        document.getElementById("bar-team-name").innerText = userTeam.name;
+        document.getElementById("bar-league-name").innerText = userLeague;
+        
+        document.getElementById("bar-euro").innerText = (finance.euro / 1000000).toFixed(1) + "M €";
+        document.getElementById("bar-usd").innerText = (finance.usd / 1000000).toFixed(1) + "M $";
+        document.getElementById("bar-gold").innerText = finance.gold + " Altın";
+
+        let myPlayers = players.filter(p => p.teamId === userTeamId);
+        document.getElementById("team-count").innerText = myPlayers.length;
+        document.getElementById("team-att-power").innerText = userTeam.att;
+        document.getElementById("team-def-power").innerText = userTeam.def;
+        
+        if (currentTab === "squad") {
+            let squadList = document.getElementById("squad-list");
+            squadList.innerHTML = "";
+            myPlayers.forEach(p => squadList.appendChild(createPlayerRow(p, false)));
+        }
+
+        let lgSchedule = schedules[userLeague];
+        let maxWeeks = lgSchedule ? lgSchedule.length : 12;
+        document.getElementById("league-week").innerText = `Hafta: ${currentWeek}/${maxWeeks}`;
+
+        if (currentTab === "league") {
+            document.getElementById("league-title-text").innerText = `${userLeague} Puan Durumu`;
+            let currentRoundMatches = lgSchedule && currentWeek <= lgSchedule.length ? lgSchedule[currentWeek - 1] : null;
+            let nextOppName = "Sezon Tamamlandı";
+            
+            if (currentRoundMatches) {
+                let myMatch = currentRoundMatches.find(m => m.home === userTeamId || m.away === userTeamId);
+                if (myMatch) {
+                    let oppId = myMatch.home === userTeamId ? myMatch.away : myMatch.home;
+                    nextOppName = teams.find(t => t.id === oppId).name + (myMatch.home === userTeamId ? " (Ev)" : " (Depl)");
+                } else {
+                    nextOppName = "BAY (Bu Hafta Maçınız Yok)";
+                }
+            }
+            document.getElementById("next-opp-text").innerText = nextOppName;
+
+            let leagueBody = document.getElementById("league-body");
+            leagueBody.innerHTML = "";
+            let sortedTeams = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
+            sortedTeams.forEach((t, i) => {
+                let row = document.createElement("tr");
+                if (t.id === userTeamId) row.className = "user-row";
+                row.innerHTML = `<td>${i+1}</td><td style="text-align:left;">${t.name}</td><td>${t.o}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td><b>${t.p}</b></td>`;
+                leagueBody.appendChild(row);
+            });
+        }
+
+        document.getElementById("rate-usd").innerText = finance.usdRate.toFixed(2) + " €";
+        document.getElementById("rate-gold").innerText = finance.goldRate.toLocaleString() + " €";
+
+        if (currentTab === "transfer") {
+            let mFilter = document.getElementById("market-league-filter").value;
+            let marketList = document.getElementById("market-list");
+            marketList.innerHTML = "";
+            let marketPlayers = players.filter(p => p.teamId !== userTeamId);
+            marketPlayers.forEach(p => {
+                let origTeam = teams.find(t => t.id === p.teamId);
+                if (mFilter === "ALL" || (origTeam && origTeam.league === mFilter)) {
+                    marketList.appendChild(createPlayerRow(p, true));
+                }
+            });
+        }
+
+        if (currentTab === "messages") {
+            let msgBox = document.getElementById("message-box-list");
+            msgBox.innerHTML = "";
+            messages.forEach(m => {
+                let item = document.createElement("div");
+                item.className = "msg-item";
+                if(m.type === "academy") item.style.borderLeftColor = "#2ecc71";
+                if(m.type === "system") item.style.borderLeftColor = "#00d2d3";
+                item.innerText = m.text;
+                msgBox.appendChild(item);
+            });
+        }
+        document.getElementById("btn-tab-messages").innerText = `MESAJ (${messages.length})`;
+
+        if (currentTab === "academy") {
+            let museumBox = document.getElementById("museum-box");
+            if(trophies.length > 0) {
+                museumBox.innerHTML = "";
+                trophies.forEach(tr => {
+                    museumBox.innerHTML += `<div class="trophy-card">🏆<br><b>${tr}</b><br>Şampiyonu</div>`;
+                });
+            }
+        }
+    }
+
+    function startMatchSimulation() {
+        let lgSchedule = schedules[userLeague];
+        if (!lgSchedule || currentWeek > lgSchedule.length) {
+            alert("Sezon tamamlandı!");
+            return;
+        }
+
+        let myMatch = lgSchedule[currentWeek - 1].find(m => m.home === userTeamId || m.away === userTeamId);
+        
+        if (!myMatch) {
+            alert("Bu hafta takımınız BAY geçiyor! Diğer takımların maçları oynatılıyor...");
+            simulateAllLeaguesThisWeek(0, 0, null);
+            finance.usdRate *= (1 + (Math.random() * 0.08 - 0.04));
+            finance.goldRate *= (1 + (Math.random() * 0.08 - 0.04));
+            checkYouthAcademy();
+            endMatchAndReturn();
+            return;
+        }
+
+        document.getElementById("scr-main").classList.remove("active");
+        document.getElementById("scr-match").classList.add("active");
+
+        let homeTeam = teams.find(t => t.id === myMatch.home);
+        let awayTeam = teams.find(t => t.id === myMatch.away);
+
+        document.getElementById("m-teams").innerText = `${homeTeam.name} vs ${awayTeam.name}`;
+        document.getElementById("m-score").innerText = "0 - 0";
+        
+        let commBox = document.getElementById("m-commentary");
+        commBox.innerHTML = `<div class="c-line">Hakem düdüğünü çaldı, ligde kritik hafta başladı!</div>`;
+        document.getElementById("m-end-btn").style.display = "none";
+
+        let minute = 0, hScore = 0, aScore = 0;
+
+        matchInterval = setInterval(() => {
+            minute += 5;
+            if(minute > 90) minute = 90;
+            document.getElementById("m-timer").innerText = `${minute.toString().padStart(2, '0')}:00`;
+
+            let hChance = (homeTeam.att / (homeTeam.att + awayTeam.def)) * 0.08;
+            let aChance = (awayTeam.att / (awayTeam.att + homeTeam.def)) * 0.08;
+            let dice = Math.random();
+
+            if (dice < hChance) {
+                hScore++;
+                document.getElementById("m-score").innerText = `${hScore} - ${aScore}`;
+                commBox.insertAdjacentHTML('afterbegin', `<div class="c-line c-goal">⚽ ${minute}'. GOOOL! ${homeTeam.name} golü buldu! [${hScore}-${aScore}]</div>`);
+            } else if (dice < hChance + aChance) {
+                aScore++;
+                document.getElementById("m-score").innerText = `${hScore} - ${aScore}`;
+                commBox.insertAdjacentHTML('afterbegin', `<div class="c-line c-goal">⚽ ${minute}'. GOOOL! ${awayTeam.name} fileleri havalandırdı! [${hScore}-${aScore}]</div>`);
+            }
+
+            if (minute >= 90) {
+                clearInterval(matchInterval);
+                commBox.insertAdjacentHTML('afterbegin', `<div class="c-line" style="color:#00d2d3; font-weight:bold;">Maç bitti! Sonuç: ${hScore} - ${aScore}</div>`);
+                simulateAllLeaguesThisWeek(hScore, aScore, myMatch);
+                finance.usdRate *= (1 + (Math.random() * 0.08 - 0.04));
+                finance.goldRate *= (1 + (Math.random() * 0.08 - 0.04));
+                checkYouthAcademy();
+                document.getElementById("m-end-btn").style.display = "block";
+            }
+        }, 100);
+    }
+
+    function simulateAllLeaguesThisWeek(userHScore, userAScore, userMatch) {
+        Object.keys(schedules).forEach(lg => {
+            let roundMatches = schedules[lg][currentWeek - 1];
+            if(!roundMatches) return;
+
+            roundMatches.forEach(m => {
+                let home = teams.find(t => t.id === m.home);
+                let away = teams.find(t => t.id === m.away);
+                let hs, as;
+
+                if (userMatch && lg === userLeague && m === userMatch) {
+                    hs = userHScore; as = userAScore;
+                } else {
+                    let hp = home.att + home.def;
+                    let ap = away.att + away.def;
+                    hs = Math.floor(Math.random() * 3) + (hp > ap ? 1 : 0);
+                    as = Math.floor(Math.random() * 3) + (ap > hp ? 1 : 0);
+                }
+
+                home.o++; away.o++;
+                if(hs > as) { home.w++; home.p += 3; away.l++; }
+                else if(as > hs) { away.w++; away.p += 3; home.l++; }
+                else { home.d++; home.p += 1; away.d++; away.p += 1; }
+            });
+        });
+    }
+
+    function checkYouthAcademy() {
+        let chance = academyLevel * 0.12;
+        if(Math.random() < chance) {
+            let nextId = players.length + 1;
+            let randPos = positions[Math.floor(Math.random() * positions.length)];
+            let genOvr = Math.floor(Math.random() * 15) + 65 + academyLevel;
+            let genPrice = (genOvr - 60) * 1500000;
+            let newTalent = { id: nextId, name: "Yetenek " + nextId, pos: randPos, ovr: genOvr, price: genPrice, teamId: userTeamId };
+            
+            players.push(newTalent);
+            addMessage(`Alt Yapı Müjdesi! Akademimiz ${genOvr} gücünde yeni bir ${randPos} keşfetti!`, "academy");
+        }
+    }
+
+    function endMatchAndReturn() {
+        let lgSchedule = schedules[userLeague];
+        
+        if(currentWeek === lgSchedule.length) {
+            let sorted = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
+            if (sorted[0].id === userTeamId) {
+                if(!trophies.includes(userLeague)) trophies.push(userLeague);
+                alert(`TEBRİKLER! ${userLeague} Şampiyonu Oldunuz!`);
+            }
+        }
+        
+        currentWeek++;
+        document.getElementById("scr-match").classList.remove("active");
+        document.getElementById("scr-main").classList.add("active");
+        switchTab('league');
+    }
+</script>
+</body>
+    </html>
