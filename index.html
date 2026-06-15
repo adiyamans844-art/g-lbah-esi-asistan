@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mega World Manager 2026 - Ultra Edition</title>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -24,10 +22,10 @@
         button:active { transform: scale(0.98); background: #00b8b8; }
         button:disabled { background: #2c3545; color: #57606f; cursor: not-allowed; box-shadow: none; }
         
-        /* Google Butonu Stili */
-        .btn-google { background: #ffffff; color: #757575; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #ddd; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .btn-google:active { background: #eeeeee; }
-        .btn-google img { width: 18px; height: 18px; }
+        /* Normal Kayıt Sistemi Stilleri */
+        .auth-form { width: 100%; max-width: 320px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+        .auth-input { background: #1e2538; color: #f1f2f6; border: 1px solid #2c3545; padding: 11px; border-radius: 8px; font-size: 13px; width: 100%; outline: none; text-align: center; }
+        .auth-input:focus { border-color: #00d2d3; }
 
         /* Kullanıcı Profil Alanı */
         .user-profile-box { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.2); padding: 4px 8px; border-radius: 20px; }
@@ -73,6 +71,7 @@
 
         .scoreboard { background: #0a0c10; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 10px; border: 1px solid #2c3545; }
         .score { font-size: 28px; font-weight: bold; color: #ffff4d; margin: 4px 0; letter-spacing: 2px; }
+        .m-timer { color: #ff4d4d; font-weight: bold; font-size: 14px; }
         .commentary { background: #0a0c10; height: 130px; overflow-y: auto; padding: 8px; border-radius: 6px; font-size: 11px; display: flex; flex-direction: column-reverse; border: 1px solid #2c3545; line-height: 1.4; }
         .c-line { margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px dashed #1e2538; }
         .c-goal { color: #ffff4d; font-weight: bold; }
@@ -88,11 +87,13 @@
 <div class="container">
     <div id="scr-auth" class="screen active" style="justify-content: center; align-items: center; text-align: center; gap: 20px;">
         <h1>MEGA WORLD MANAGER</h1>
-        <p style="color: #84817a; max-width: 80%;">Kulübünüzün başına geçmek ve ilerlemenizi kaydetmek için giriş yapın.</p>
-        <button class="btn-google" onclick="loginWithGoogle()">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_\"Circles\"_Sign-In_Logo.svg" alt="Google">
-            Google ile Giriş Yap / Kaydol
-        </button>
+        <p style="color: #84817a; max-width: 80%;">Kulübünüzün başına geçmek ve ilerlemenizi kaydetmek için bir kullanıcı adı girin.</p>
+        
+        <div class="auth-form">
+            <input type="text" id="username-input" class="auth-input" placeholder="Kullanıcı Adı Yazın..." maxlength="20">
+            <button onclick="loginNormal()">Giriş Yap / Kaydol</button>
+        </div>
+        
         <div id="auth-status" style="color: #ff4d4d; font-size: 11px; padding: 0 10px;"></div>
     </div>
 
@@ -119,7 +120,7 @@
                     <span id="bar-league-name" style="font-size:11px; color:#84817a; margin-left: 5px;">Lig</span>
                 </div>
                 <div class="user-profile-box">
-                    <img id="user-photo" class="user-avatar" src="" alt="">
+                    <img id="user-photo" class="user-avatar" src="https://via.placeholder.com/150/00d2d3/131722?text=M" alt="">
                     <span id="user-display-name" style="font-size:11px; font-weight:bold;">Oyuncu</span>
                 </div>
             </div>
@@ -231,7 +232,7 @@
         <div class="scoreboard">
             <div id="m-teams" style="color:#84817a; font-size:12px; font-weight:bold;"></div>
             <div class="score" id="m-score">0 - 0</div>
-            <div id="m-timer" style="color:#ff4d4d; font-weight:bold; font-size:14px;">00:00</div>
+            <div id="m-timer" class="m-timer">00:00</div>
         </div>
         <div class="commentary" id="m-commentary"></div>
         <button id="m-end-btn" style="display:none;" onclick="endMatchAndReturn()">Günü Tamamla & Dön</button>
@@ -239,39 +240,23 @@
 </div>
 
 <script>
-    // --- SENİN KOPYALADIĞIN GERÇEK FIREBASE CONFIG BİLGİLERİN ---
-    const firebaseConfig = {
-        apiKey: "AIzaSyCF37oHc5704jevUBmYI1NFkhoxiluqcZk",
-        authDomain: "megaworldmanager-f7418.firebaseapp.com",
-        projectId: "megaworldmanager-f7418",
-        storageBucket: "megaworldmanager-f7418.firebasestorage.app",
-        messagingSenderId: "733618607164",
-        appId: "1:733618607164:web:6a22137e15a93052f71f39"
-    };
-    
-    // Firebase'i başlatıyoruz
-    firebase.initializeApp(firebaseConfig);
-
     let currentUser = null;
 
-    function loginWithGoogle() {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        document.getElementById("auth-status").innerText = "Google penceresi açılıyor, lütfen bekleyin...";
+    function loginNormal() {
+        const username = document.getElementById("username-input").value.trim();
+        const statusDiv = document.getElementById("auth-status");
         
-        firebase.auth().signInWithPopup(provider)
-            .then((result) => {
-                handleSuccessfulAuth(result.user);
-            })
-            .catch((error) => {
-                document.getElementById("auth-status").innerText = "Giriş Başarısız! Firebase Konsolundan Authentication -> Sign-in Method kısmından Google'ı aktif ettiğinizden emin olun. Hata: " + error.message;
-            });
-    }
+        if (username === "") {
+            statusDiv.innerText = "Lütfen geçerli bir kullanıcı adı girin!";
+            return;
+        }
 
-    function handleSuccessfulAuth(user) {
-        currentUser = user;
-        // Profil barını Google'dan gelen bilgilerle güncelliyoruz
-        document.getElementById("user-display-name").innerText = user.displayName || "Oyuncu";
-        document.getElementById("user-photo").src = user.photoURL || "https://via.placeholder.com/150";
+        statusDiv.innerText = "";
+        currentUser = { displayName: username };
+        
+        // Profil alanını girilen isimle güncelle ve ismin ilk harfiyle geçici avatar oluştur
+        document.getElementById("user-display-name").innerText = username;
+        document.getElementById("user-photo").src = `https://via.placeholder.com/150/00d2d3/131722?text=${encodeURIComponent(username.charAt(0).toUpperCase())}`;
         
         // Giriş ekranını kapat, Takım seçme ekranını aç
         document.getElementById("scr-auth").classList.remove("active");
@@ -361,7 +346,7 @@
         { id: 4, name: "Fred Rodrigues", pos: "OS", ovr: 82, price: 15000000, teamId: 2 },
         { id: 5, name: "Youssef En-Nesyri", pos: "FOR", ovr: 81, price: 22000000, teamId: 2 },
         { id: 6, name: "Rafa Silva", pos: "OS", ovr: 83, price: 16000000, teamId: 3 },
-        { id: 7, name: "Ciro Immobile", pos: "FOR", ovr: 10, price: 10000000, teamId: 3 },
+        { id: 7, name: "Ciro Immobile", pos: "FOR", ovr: 80, price: 10000000, teamId: 3 },
         { id: 8, name: "Uğurcan Çakır", pos: "KL", ovr: 80, price: 9000000, teamId: 4 },
         { id: 9, name: "Erling Haaland", pos: "FOR", ovr: 92, price: 160000000, teamId: 14 },
         { id: 10, name: "Kevin De Bruyne", pos: "OS", ovr: 90, price: 60000000, teamId: 14 },
@@ -788,4 +773,4 @@
     }
 </script>
 </body>
-    </html>
+                        </html>
