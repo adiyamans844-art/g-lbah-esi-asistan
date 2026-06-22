@@ -9,7 +9,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
         body { background-color: #0b0d11; color: #f1f2f6; padding: 6px; font-size: 13px; -webkit-user-select: none; user-select: none; }
         .container { max-width: 520px; margin: 0 auto; background: #131722; border-radius: 16px; padding: 12px; min-height: 96vh; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #22293a; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
-        
+     i   
         h1, h2, h3 { text-align: center; color: #00d2d3; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
         h1 { font-size: 18px; text-shadow: 0 0 8px rgba(0,210,211,0.3); }
         h2 { font-size: 15px; }
@@ -80,6 +80,31 @@
         .msg-item { background: #1e2538; border-left: 3px solid #e74c3c; padding: 8px; border-radius: 6px; margin-bottom: 6px; font-size: 11px; text-align: left; }
         .museum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
         .trophy-card { background: #1e2538; border: 1px solid #ffff4d; border-radius: 8px; padding: 8px; text-align: center; font-size: 11px; color: #ffff4d; }
+
+        .formation-card { background: #1e2538; padding: 10px; border-radius: 8px; border: 2px solid #2c3545; margin-bottom: 8px; cursor: pointer; }
+        .formation-card.selected { border-color: #00d2d3; background: #0f343a; }
+        .formation-card b { color: #fff; }
+        .formation-card .f-stats { font-size: 10px; color: #84817a; margin-top: 4px; }
+
+        .status-badge { font-size: 8px; padding: 1px 4px; border-radius: 3px; margin-left: 4px; font-weight: bold; }
+        .status-injured { background: #ee5253; color: #fff; }
+        .status-suspended { background: #2c3545; color: #ffff4d; border: 1px solid #ffff4d; }
+
+        .champion-overlay {
+            position: fixed; inset: 0; background: rgba(5,7,12,0.92);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 999; flex-direction: column; gap: 14px; text-align: center; padding: 20px;
+        }
+        .champion-trophy { font-size: 64px; animation: bounce 0.8s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-18px); } }
+        .confetti-piece {
+            position: absolute; top: -10px; width: 8px; height: 14px; opacity: 0.9;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            from { transform: translateY(-10px) rotate(0deg); }
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
     </style>
 </head>
 <body>
@@ -91,6 +116,7 @@
         
         <div class="auth-form">
             <input type="text" id="username-input" class="auth-input" placeholder="Kullanıcı Adı Yazın..." maxlength="20">
+            <input type="password" id="password-input" class="auth-input" placeholder="Şifre Yazın..." maxlength="30">
             <button onclick="loginNormal()">Giriş Yap / Kaydol</button>
         </div>
         
@@ -128,6 +154,11 @@
                 <span>Euro: <span class="budget-euro" id="bar-euro">1B €</span></span>
                 <span>Dolar: <span class="budget-usd" id="bar-usd">1B $</span></span>
                 <span>Altın: <span class="budget-gold" id="bar-gold">1000 Altın</span></span>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+                <button onclick="saveGameProgress()" style="margin:0; padding:6px; font-size:11px; background:#2ecc71; color:#fff;">💾 Kaydet</button>
+                <button onclick="deleteGameSave()" style="margin:0; padding:6px; font-size:11px; background:#e74c3c; color:#fff;">🗑️ Kaydı Sil</button>
+                <button onclick="logoutUser()" style="margin:0; padding:6px; font-size:11px; background:#2c3545; color:#fff;">🚪 Çıkış</button>
             </div>
         </div>
 
@@ -217,10 +248,24 @@
             <div class="item-list" id="message-box-list" style="max-height:55vh;"></div>
         </div>
 
+        <div id="sub-tactics" class="sub-view" style="display:none;">
+            <h3>Diziliş / Taktik Seçimi</h3>
+            <div style="font-size:11px; color:#84817a; text-align:center; margin-bottom:8px;">Seçtiğin diziliş hücum/savunma gücünü etkiler.</div>
+            <div id="formation-list"></div>
+        </div>
+
+        <div id="sub-training" class="sub-view" style="display:none;">
+            <h3>Antrenman Sahası</h3>
+            <div style="font-size:11px; color:#84817a; text-align:center; margin-bottom:8px;">Oyuncu başına antrenman ücreti, gücüne göre artar (Maks: 99).</div>
+            <div class="item-list" id="training-list"></div>
+        </div>
+
         <div class="nav-tabs">
             <button id="btn-tab-squad" class="tab-btn" onclick="switchTab('squad')">KADRO</button>
             <button id="btn-tab-league" class="tab-btn" onclick="switchTab('league')">LİG</button>
             <button id="btn-tab-transfer" class="tab-btn" onclick="switchTab('transfer')">TRANSFER</button>
+            <button id="btn-tab-tactics" class="tab-btn" onclick="switchTab('tactics')">TAKTİK</button>
+            <button id="btn-tab-training" class="tab-btn" onclick="switchTab('training')">ANTRENMAN</button>
             <button id="btn-tab-borsa" class="tab-btn" onclick="switchTab('borsa')">BORSA</button>
             <button id="btn-tab-academy" class="tab-btn" onclick="switchTab('academy')">AKADEMİ</button>
             <button id="btn-tab-messages" class="tab-btn" onclick="switchTab('messages')">MESAJ (1)</button>
@@ -242,27 +287,130 @@
 <script>
     let currentUser = null;
 
+    // --- KAYIT / GİRİŞ SİSTEMİ (localStorage tabanlı) ---
+    const USERS_KEY = "mwm_users";
+    const SESSION_KEY = "mwm_active_user";
+
+    function getUsers() {
+        return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    }
+    function saveUsers(users) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
     function loginNormal() {
         const username = document.getElementById("username-input").value.trim();
+        const password = document.getElementById("password-input").value;
         const statusDiv = document.getElementById("auth-status");
-        
-        if (username === "") {
-            statusDiv.innerText = "Lütfen geçerli bir kullanıcı adı girin!";
+
+        if (username === "" || password === "") {
+            statusDiv.innerText = "Lütfen kullanıcı adı ve şifre girin!";
+            return;
+        }
+        if (password.length < 4) {
+            statusDiv.innerText = "Şifre en az 4 karakter olmalı!";
             return;
         }
 
+        const users = getUsers();
+
+        if (users[username]) {
+            // Kullanıcı var: şifre kontrolü
+            if (users[username].pass !== password) {
+                statusDiv.innerText = "Şifre hatalı! Tekrar deneyin.";
+                return;
+            }
+        } else {
+            // Kullanıcı yok: otomatik kayıt oluştur
+            users[username] = { pass: password, createdAt: Date.now() };
+            saveUsers(users);
+        }
+
         statusDiv.innerText = "";
+        localStorage.setItem(SESSION_KEY, username);
+        enterAsUser(username);
+    }
+
+    function enterAsUser(username) {
         currentUser = { displayName: username };
-        
+
         // Profil alanını girilen isimle güncelle ve ismin ilk harfiyle geçici avatar oluştur
         document.getElementById("user-display-name").innerText = username;
         document.getElementById("user-photo").src = `https://via.placeholder.com/150/00d2d3/131722?text=${encodeURIComponent(username.charAt(0).toUpperCase())}`;
-        
-        // Giriş ekranını kapat, Takım seçme ekranını aç
+
         document.getElementById("scr-auth").classList.remove("active");
-        document.getElementById("scr-setup").classList.add("active");
-        filterSetupTeams();
+
+        // Kayıtlı bir oyun ilerlemesi var mı kontrol et
+        if (loadGameProgress(username)) {
+            // Kayıt bulundu, doğrudan ana ekrana geç
+            document.getElementById("scr-main").classList.add("active");
+            switchTab(currentTab || "squad");
+        } else {
+            // Kayıt yok, takım seçim ekranına geç
+            document.getElementById("scr-setup").classList.add("active");
+            filterSetupTeams();
+        }
     }
+
+    function logoutUser() {
+        localStorage.removeItem(SESSION_KEY);
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById("scr-auth").classList.add("active");
+        document.getElementById("username-input").value = "";
+        document.getElementById("password-input").value = "";
+    }
+
+    // --- OYUN KAYDETME / YÜKLEME ---
+    function saveGameProgress() {
+        if (!currentUser) return;
+        const saveData = {
+            finance, academyLevel, trophies, messages, teams, players,
+            userTeamId, userLeague, currentWeek, schedules, currentTab,
+            currentFormation, currentSeason
+        };
+        localStorage.setItem("mwm_save_" + currentUser.displayName, JSON.stringify(saveData));
+        alert("Oyun kaydedildi!");
+    }
+
+    function loadGameProgress(username) {
+        const raw = localStorage.getItem("mwm_save_" + username);
+        if (!raw) return false;
+        try {
+            const data = JSON.parse(raw);
+            finance = data.finance;
+            academyLevel = data.academyLevel;
+            trophies = data.trophies;
+            messages = data.messages;
+            teams = data.teams;
+            players = data.players;
+            players.forEach(p => { if (p.injured === undefined) p.injured = 0; if (p.suspended === undefined) p.suspended = 0; });
+            userTeamId = data.userTeamId;
+            userLeague = data.userLeague;
+            currentWeek = data.currentWeek;
+            schedules = data.schedules;
+            currentTab = data.currentTab || "squad";
+            currentFormation = data.currentFormation || "4-4-2";
+            currentSeason = data.currentSeason || 1;
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function deleteGameSave() {
+        if (!currentUser) return;
+        if (!confirm("Kayıtlı ilerlemen silinecek, emin misin?")) return;
+        localStorage.removeItem("mwm_save_" + currentUser.displayName);
+        alert("Kayıt silindi.");
+    }
+
+    // Sayfa açılışında: önceden giriş yapılmışsa otomatik devam et
+    window.addEventListener("load", () => {
+        const savedUser = localStorage.getItem(SESSION_KEY);
+        if (savedUser) {
+            enterAsUser(savedUser);
+        }
+    });
 
     // --- OYUN LOGIC DEĞİŞKENLERİ ---
     let finance = {
@@ -277,6 +425,24 @@
     let trophies = [];
     let messages = [
         { text: "Kulübün başına hoş geldiniz! Başkan olarak 1 Milyar Euro, 1 Milyar Dolar ve 1000 Altın bütçeniz hazır.", type: "system" }
+    ];
+
+    // --- YENİ SİSTEMLER ---
+    let currentSeason = 1;
+    let currentFormation = "4-4-2";
+    const formations = {
+        "4-4-2":   { label: "4-4-2 (Dengeli)",        attMod: 1.00, defMod: 1.00 },
+        "4-3-3":   { label: "4-3-3 (Hücum Ağırlıklı)", attMod: 1.08, defMod: 0.95 },
+        "3-5-2":   { label: "3-5-2 (Orta Saha Hakimiyeti)", attMod: 1.03, defMod: 1.03 },
+        "4-2-3-1": { label: "4-2-3-1 (Modern Denge)",  attMod: 1.05, defMod: 1.02 },
+        "5-3-2":   { label: "5-3-2 (Savunma Ağırlıklı)", attMod: 0.93, defMod: 1.10 }
+    };
+
+    const seasonPrizes = [
+        { rank: 1, amount: 200000000, label: "Şampiyonluk Ödülü" },
+        { rank: 2, amount: 120000000, label: "İkincilik Ödülü" },
+        { rank: 3, amount: 70000000,  label: "Üçüncülük Ödülü" },
+        { rank: 4, amount: 35000000,  label: "Avrupa Kupası Ödülü" }
     ];
 
     let teams = [
@@ -294,6 +460,7 @@
         { id: 11, name: "Sivasspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
         { id: 12, name: "Alanyaspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
         { id: 13, name: "Rizespor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 51, name: "Kayserispor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
 
         // Premier League
         { id: 14, name: "Manchester City", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
@@ -309,6 +476,7 @@
         { id: 24, name: "Everton FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
         { id: 25, name: "Leicester City", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
         { id: 26, name: "Fulham FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
+        { id: 52, name: "Brentford FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
 
         // La Liga
         { id: 27, name: "Real Madrid", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
@@ -364,20 +532,22 @@
 
     function generateRemainingPlayers() {
         let currentCount = players.length;
-        let totalTarget = 360;
+        let totalTarget = 370;
+        let teamIds = teams.map(t => t.id);
         
         for (let i = currentCount + 1; i <= totalTarget; i++) {
             let randName = namesPool[Math.floor(Math.random() * namesPool.length)] + " " + surnamesPool[Math.floor(Math.random() * surnamesPool.length)];
             let randPos = positions[Math.floor(Math.random() * positions.length)];
             let randOvr = Math.floor(Math.random() * 20) + 70;
             let randPrice = (randOvr - 65) * 2000000 + Math.floor(Math.random() * 5000000);
-            let targetTeamId = (i % 50) + 1; 
+            let targetTeamId = teamIds[i % teamIds.length];
 
-            players.push({ id: i, name: randName, pos: randPos, ovr: randOvr, price: randPrice, teamId: targetTeamId });
+            players.push({ id: i, name: randName, pos: randPos, ovr: randOvr, price: randPrice, teamId: targetTeamId, injured: 0, suspended: 0 });
         }
     }
 
     generateRemainingPlayers();
+    players.forEach(p => { if (p.injured === undefined) p.injured = 0; if (p.suspended === undefined) p.suspended = 0; });
 
     let userTeamId = null;
     let userLeague = "";
@@ -411,7 +581,7 @@
 
     function calculateTeamPowers() {
         teams.forEach(t => {
-            let teamPlayers = players.filter(p => p.teamId === t.id);
+            let teamPlayers = players.filter(p => p.teamId === t.id && !p.injured && !p.suspended);
             if(teamPlayers.length === 0) { t.att = 65; t.def = 65; return; }
             
             let attSum = 0, attCount = 0, defSum = 0, defCount = 0;
@@ -419,8 +589,17 @@
                 if(p.pos === "FOR" || p.pos === "OS") { attSum += p.ovr; attCount++; }
                 if(p.pos === "DEF" || p.pos === "KL") { defSum += p.ovr; defCount++; }
             });
-            t.att = Math.round(attSum / (attCount || 1));
-            t.def = Math.round(defSum / (defCount || 1));
+            let baseAtt = Math.round(attSum / (attCount || 1));
+            let baseDef = Math.round(defSum / (defCount || 1));
+
+            if (t.id === userTeamId) {
+                let f = formations[currentFormation] || formations["4-4-2"];
+                baseAtt = Math.round(baseAtt * f.attMod);
+                baseDef = Math.round(baseDef * f.defMod);
+            }
+
+            t.att = baseAtt;
+            t.def = baseDef;
         });
     }
 
@@ -471,6 +650,10 @@
         row.className = "player-row";
         const badgeClass = `badge-${p.pos.toLowerCase()}`;
         const formattedPrice = (p.price / 1000000).toFixed(1) + "M €";
+
+        let statusHTML = "";
+        if (p.injured > 0) statusHTML = `<span class="status-badge status-injured">SAKAT (${p.injured})</span>`;
+        else if (p.suspended > 0) statusHTML = `<span class="status-badge status-suspended">CEZALI (${p.suspended})</span>`;
         
         let buttonHTML = "";
         if (isMarket) {
@@ -481,7 +664,7 @@
 
         row.innerHTML = `
             <div class="player-info">
-                <div><span class="badge ${badgeClass}">${p.pos}</span><b>${p.name}</b></div>
+                <div><span class="badge ${badgeClass}">${p.pos}</span><b>${p.name}</b>${statusHTML}</div>
                 <div style="font-size:11px; color:#84817a;">Değer: <span style="color:#ffff4d">${formattedPrice}</span></div>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
@@ -551,7 +734,174 @@
         updateUI();
     }
 
+    function renderTacticsTab() {
+        const list = document.getElementById("formation-list");
+        list.innerHTML = "";
+        Object.keys(formations).forEach(key => {
+            const f = formations[key];
+            const card = document.createElement("div");
+            card.className = "formation-card" + (key === currentFormation ? " selected" : "");
+            card.innerHTML = `
+                <b>${f.label}</b>
+                <div class="f-stats">Hücum Çarpanı: x${f.attMod.toFixed(2)} &nbsp;|&nbsp; Savunma Çarpanı: x${f.defMod.toFixed(2)}</div>
+            `;
+            card.onclick = () => selectFormation(key);
+            list.appendChild(card);
+        });
+    }
+
+    function selectFormation(key) {
+        currentFormation = key;
+        calculateTeamPowers();
+        addMessage(`Diziliş "${formations[key].label}" olarak değiştirildi.`, "system");
+        updateUI();
+    }
+
+    function trainingCost(ovr) {
+        return Math.round((ovr - 60) * 1200000 + 3000000);
+    }
+
+    function renderTrainingTab() {
+        const list = document.getElementById("training-list");
+        list.innerHTML = "";
+        let myPlayers = players.filter(p => p.teamId === userTeamId);
+        myPlayers.forEach(p => {
+            const row = document.createElement("div");
+            row.className = "player-row";
+            const badgeClass = `badge-${p.pos.toLowerCase()}`;
+            const cost = trainingCost(p.ovr);
+            const maxed = p.ovr >= 99;
+
+            row.innerHTML = `
+                <div class="player-info">
+                    <div><span class="badge ${badgeClass}">${p.pos}</span><b>${p.name}</b></div>
+                    <div style="font-size:11px; color:#84817a;">Antrenman Ücreti: <span style="color:#ffff4d">${maxed ? "Maks. Seviye" : (cost/1000000).toFixed(1) + "M €"}</span></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="ovr-rating">${p.ovr}</span>
+                    <button style="width:75px; padding:6px 2px; margin:0;" ${maxed ? "disabled" : ""} onclick="trainPlayer(${p.id})">Geliştir</button>
+                </div>
+            `;
+            list.appendChild(row);
+        });
+    }
+
+    function trainPlayer(playerId) {
+        let p = players.find(x => x.id === playerId);
+        if (!p || p.ovr >= 99) return;
+        const cost = trainingCost(p.ovr);
+        if (finance.euro < cost) {
+            alert("Antrenman için yetersiz bütçe!");
+            return;
+        }
+        finance.euro -= cost;
+        p.ovr += 1;
+        addMessage(`${p.name} antrenmanlarla gelişti! Yeni güç: ${p.ovr}`, "training");
+        calculateTeamPowers();
+        updateUI();
+    }
+
+    // --- SAKATLIK / CEZA SİSTEMİ ---
+    function tickInjuriesAndSuspensions() {
+        players.forEach(p => {
+            if (p.injured > 0) p.injured--;
+            if (p.suspended > 0) p.suspended--;
+        });
+    }
+
+    function rollInjuriesAndSuspensions() {
+        let myPlayers = players.filter(p => p.teamId === userTeamId && !p.injured && !p.suspended);
+        myPlayers.forEach(p => {
+            const roll = Math.random();
+            if (roll < 0.04) {
+                p.injured = Math.floor(Math.random() * 3) + 1;
+                addMessage(`${p.name} maçta sakatlandı! ${p.injured} hafta kadro dışı.`, "injury");
+            } else if (roll < 0.07) {
+                p.suspended = 1;
+                addMessage(`${p.name} gördüğü karttan dolayı cezalı! 1 hafta kadro dışı.`, "injury");
+            }
+        });
+    }
+
+    // --- SES EFEKTLERİ (Web Audio API, dosya gerektirmez) ---
+    let audioCtx = null;
+    function getAudioCtx() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        return audioCtx;
+    }
+    function playTone(freq, duration, type) {
+        try {
+            const ctx = getAudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + duration);
+        } catch (e) { /* ses desteklenmiyor, sessizce geç */ }
+    }
+    function playGoalSound() {
+        playTone(523, 0.12, "triangle");
+        setTimeout(() => playTone(784, 0.18, "triangle"), 120);
+    }
+    function playWhistleSound() {
+        playTone(1800, 0.35, "square");
+    }
+
+    // --- SEZON SONU ÖDÜLLERİ VE ŞAMPİYONLUK ANİMASYONU ---
+    function distributeSeasonRewards() {
+        let sorted = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
+        let myRank = sorted.findIndex(t => t.id === userTeamId) + 1;
+        let prize = seasonPrizes.find(pr => pr.rank === myRank);
+        if (prize) {
+            finance.euro += prize.amount;
+            addMessage(`${prize.label}: Kasanıza ${(prize.amount/1000000).toFixed(0)}M € eklendi! (${myRank}. sıra)`, "reward");
+        }
+        return myRank;
+    }
+
+    function showChampionAnimation() {
+        const overlay = document.createElement("div");
+        overlay.className = "champion-overlay";
+
+        const colors = ["#ffff4d", "#00d2d3", "#2ecc71", "#ee5253", "#5f27cd"];
+        let confettiHTML = "";
+        for (let i = 0; i < 40; i++) {
+            const left = Math.random() * 100;
+            const delay = Math.random() * 2;
+            const dur = 2 + Math.random() * 2;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            confettiHTML += `<div class="confetti-piece" style="left:${left}%; background:${color}; animation-duration:${dur}s; animation-delay:${delay}s;"></div>`;
+        }
+
+        overlay.innerHTML = `
+            ${confettiHTML}
+            <div class="champion-trophy">🏆</div>
+            <h1 style="color:#ffff4d;">ŞAMPİYONLUK!</h1>
+            <p style="color:#fff;">${userLeague} liginde bu sezon şampiyon oldunuz!</p>
+            <button style="max-width:200px;" onclick="this.closest('.champion-overlay').remove()">Kapat</button>
+        `;
+        document.body.appendChild(overlay);
+        playGoalSound();
+    }
+
+    function startNewSeason() {
+        teams.forEach(t => { t.p = 0; t.w = 0; t.d = 0; t.l = 0; t.o = 0; });
+        currentWeek = 1;
+        currentSeason++;
+        generateLeaguesSchedules();
+        calculateTeamPowers();
+        addMessage(`${currentSeason}. sezon başladı! Yeni fikstür oluşturuldu.`, "system");
+    }
+
     function addMessage(text, type) {
+
         messages.unshift({ text: text, type: type });
     }
 
@@ -624,6 +974,14 @@
             });
         }
 
+        if (currentTab === "tactics") {
+            renderTacticsTab();
+        }
+
+        if (currentTab === "training") {
+            renderTrainingTab();
+        }
+
         if (currentTab === "messages") {
             let msgBox = document.getElementById("message-box-list");
             msgBox.innerHTML = "";
@@ -664,6 +1022,7 @@
             finance.usdRate *= (1 + (Math.random() * 0.08 - 0.04));
             finance.goldRate *= (1 + (Math.random() * 0.08 - 0.04));
             checkYouthAcademy();
+            tickInjuriesAndSuspensions();
             endMatchAndReturn();
             return;
         }
@@ -680,6 +1039,7 @@
         let commBox = document.getElementById("m-commentary");
         commBox.innerHTML = `<div class="c-line">Hakem düdüğünü çaldı, ligde kritik hafta başladı!</div>`;
         document.getElementById("m-end-btn").style.display = "none";
+        playWhistleSound();
 
         let minute = 0, hScore = 0, aScore = 0;
 
@@ -696,19 +1056,24 @@
                 hScore++;
                 document.getElementById("m-score").innerText = `${hScore} - ${aScore}`;
                 commBox.insertAdjacentHTML('afterbegin', `<div class="c-line c-goal">⚽ ${minute}'. GOOOL! ${homeTeam.name} golü buldu! [${hScore}-${aScore}]</div>`);
+                playGoalSound();
             } else if (dice < hChance + aChance) {
                 aScore++;
                 document.getElementById("m-score").innerText = `${hScore} - ${aScore}`;
                 commBox.insertAdjacentHTML('afterbegin', `<div class="c-line c-goal">⚽ ${minute}'. GOOOL! ${awayTeam.name} fileleri havalandırdı! [${hScore}-${aScore}]</div>`);
+                playGoalSound();
             }
 
             if (minute >= 90) {
                 clearInterval(matchInterval);
                 commBox.insertAdjacentHTML('afterbegin', `<div class="c-line" style="color:#00d2d3; font-weight:bold;">Maç bitti! Sonuç: ${hScore} - ${aScore}</div>`);
+                playWhistleSound();
                 simulateAllLeaguesThisWeek(hScore, aScore, myMatch);
                 finance.usdRate *= (1 + (Math.random() * 0.08 - 0.04));
                 finance.goldRate *= (1 + (Math.random() * 0.08 - 0.04));
                 checkYouthAcademy();
+                tickInjuriesAndSuspensions();
+                rollInjuriesAndSuspensions();
                 document.getElementById("m-end-btn").style.display = "block";
             }
         }, 100);
@@ -748,7 +1113,7 @@
             let randPos = positions[Math.floor(Math.random() * positions.length)];
             let genOvr = Math.floor(Math.random() * 15) + 65 + academyLevel;
             let genPrice = (genOvr - 60) * 1500000;
-            let newTalent = { id: nextId, name: "Yetenek " + nextId, pos: randPos, ovr: genOvr, price: genPrice, teamId: userTeamId };
+            let newTalent = { id: nextId, name: "Yetenek " + nextId, pos: randPos, ovr: genOvr, price: genPrice, teamId: userTeamId, injured: 0, suspended: 0 };
             
             players.push(newTalent);
             addMessage(`Alt Yapı Müjdesi! Akademimiz ${genOvr} gücünde yeni bir ${randPos} keşfetti!`, "academy");
@@ -757,20 +1122,36 @@
 
     function endMatchAndReturn() {
         let lgSchedule = schedules[userLeague];
+        let seasonJustEnded = false;
         
         if(currentWeek === lgSchedule.length) {
+            seasonJustEnded = true;
             let sorted = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
-            if (sorted[0].id === userTeamId) {
-                if(!trophies.includes(userLeague)) trophies.push(userLeague);
-                alert(`TEBRİKLER! ${userLeague} Şampiyonu Oldunuz!`);
+            let isChampion = sorted[0].id === userTeamId;
+            if (isChampion && !trophies.includes(userLeague)) {
+                trophies.push(userLeague);
             }
+            distributeSeasonRewards();
         }
         
         currentWeek++;
         document.getElementById("scr-match").classList.remove("active");
         document.getElementById("scr-main").classList.add("active");
         switchTab('league');
+
+        if (seasonJustEnded) {
+            let sortedFinal = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
+            let isChampion = sortedFinal[0].id === userTeamId;
+            startNewSeason();
+            switchTab('league');
+            if (isChampion) {
+                showChampionAnimation();
+            } else {
+                alert(`Sezon tamamlandı! ${userLeague} ${currentSeason - 1}. sezon ${sortedFinal[0].name} şampiyonu oldu. Yeni sezon başlıyor!`);
+            }
+        }
     }
 </script>
 </body>
-                        </html>
+</html>
+
