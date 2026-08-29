@@ -1,1157 +1,254 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mega World Manager 2026 - Ultra Edition</title>
-    
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
-        body { background-color: #0b0d11; color: #f1f2f6; padding: 6px; font-size: 13px; -webkit-user-select: none; user-select: none; }
-        .container { max-width: 520px; margin: 0 auto; background: #131722; border-radius: 16px; padding: 12px; min-height: 96vh; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #22293a; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
-     i   
-        h1, h2, h3 { text-align: center; color: #00d2d3; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-        h1 { font-size: 18px; text-shadow: 0 0 8px rgba(0,210,211,0.3); }
-        h2 { font-size: 15px; }
-        h3 { font-size: 13px; color: #84817a; }
-        
-        .screen { display: none; flex-grow: 1; }
-        .active { display: flex; flex-direction: column; }
-        
-        button { background: #00d2d3; color: #131722; border: none; padding: 11px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; width: 100%; margin-top: 5px; box-shadow: 0 3px 6px rgba(0,210,211,0.15); transition: 0.1s; }
-        button:active { transform: scale(0.98); background: #00b8b8; }
-        button:disabled { background: #2c3545; color: #57606f; cursor: not-allowed; box-shadow: none; }
-        
-        /* Normal Kayıt Sistemi Stilleri */
-        .auth-form { width: 100%; max-width: 320px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-        .auth-input { background: #1e2538; color: #f1f2f6; border: 1px solid #2c3545; padding: 11px; border-radius: 8px; font-size: 13px; width: 100%; outline: none; text-align: center; }
-        .auth-input:focus { border-color: #00d2d3; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VETCABOX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#05070a; --bg-1:#0a0e14; --bg-2:#111823;
+    --line:#1c2733; --line-lit:#233242;
+    --white:#e9f1f7; --dim:#5c7183;
+    --cyan:#00e5ff; --red:#ff2b4e; --violet:#7c5cff; --green:#33ffb0; --gold:#ffb02e;
+    --f-display:'Orbitron', sans-serif; --f-body:'Chakra Petch', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse at 20% -10%, rgba(0,229,255,0.07), transparent 45%),
+      radial-gradient(ellipse at 90% 10%, rgba(255,43,78,0.06), transparent 40%), var(--bg-0);
+    color:var(--white); font-family:var(--f-body); font-size:16px; min-height:100vh;
+  }
+  h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.5px;}
+  a{color:inherit;} button{font-family:var(--f-body);cursor:pointer;}
+  ::selection{background:var(--cyan);color:#00232b;}
+  .scanlines{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);}
 
-        /* Kullanıcı Profil Alanı */
-        .user-profile-box { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.2); padding: 4px 8px; border-radius: 20px; }
-        .user-avatar { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #00d2d3; }
+  header{position:sticky;top:0;z-index:50;background:rgba(5,7,10,0.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .navwrap{max-width:1120px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .logo{font-family:var(--f-display);font-size:19px;font-weight:900;letter-spacing:1px;display:flex;gap:2px;user-select:none;}
+  .logo .vetca{color:var(--white);} .logo .box{color:var(--red);text-shadow:0 0 16px rgba(255,43,78,.55);}
+  nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+  .navbtn{background:transparent;border:1px solid transparent;color:var(--dim);padding:7px 11px;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;border-radius:3px;transition:.15s;position:relative;}
+  .navbtn:hover{color:var(--white);border-color:var(--line-lit);}
+  .navbtn.active{color:var(--cyan);border-color:var(--cyan);background:rgba(0,229,255,0.06);}
+  .navbtn.admin{color:var(--violet);} .navbtn.admin.active{border-color:var(--violet);background:rgba(124,92,255,0.08);color:var(--violet);}
+  .navdot{position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--red);}
+  .userpill{display:flex;align-items:center;gap:10px;font-size:13px;}
+  .balancepill{display:flex;align-items:center;gap:6px;background:var(--bg-2);border:1px solid var(--line);padding:6px 10px;border-radius:3px;color:var(--green);font-weight:600;}
+  .logoutbtn{background:none;border:none;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+  .logoutbtn:hover{color:var(--red);}
 
-        select { background: #1e2538; color: #f1f2f6; border: 1px solid #2c3545; padding: 8px; border-radius: 6px; width: 100%; margin-bottom: 8px; font-size: 12px; font-weight: bold; outline: none; }
-        .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #1e2538; border-radius: 10px; margin-top: 10px; padding: 4px; gap: 4px; border: 1px solid #2c3545; }
-        .tab-btn { background: transparent; color: #84817a; padding: 8px 2px; font-size: 11px; text-align: center; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; margin: 0; box-shadow: none; }
-        .tab-btn.active-tab { background: #00d2d3; color: #131722; }
+  main{max-width:1120px;margin:0 auto;padding:26px 20px 60px;position:relative;z-index:2;}
+  section{display:none;} section.visible{display:block;animation:fadein .2s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
 
-        .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; overflow-y: auto; max-height: 50vh; padding-right: 2px; }
-        .team-grid::-webkit-scrollbar { width: 3px; }
-        .team-grid::-webkit-scrollbar-thumb { background: #2c3545; border-radius: 4px; }
-        .team-card { background: #1e2538; padding: 10px; text-align: center; border-radius: 8px; border: 2px solid #2c3545; cursor: pointer; }
-        .team-card.selected { border-color: #00d2d3; background: #0f343a; }
-        .team-league-tag { font-size: 9px; display: inline-block; padding: 1px 4px; border-radius: 3px; margin-top: 3px; font-weight: bold; }
-        
-        .lg-sl { background: #ff9f43; color: #fff; }
-        .lg-pl { background: #5f27cd; color: #fff; }
-        .lg-ll { background: #ee5253; color: #fff; }
-        .lg-l1 { background: #10ac84; color: #fff; }
+  .panel{background:var(--bg-1);border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:16px;}
+  .panel h2{margin:0 0 16px;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px;justify-content:space-between;}
+  .panel h2 .htitle{display:flex;align-items:center;gap:8px;}
+  .panel h2 .htitle::before{content:'';width:8px;height:8px;background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
 
-        .user-bar { background: #1e2538; padding: 8px 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; border-left: 4px solid #00d2d3; border-top: 1px solid #2c3545; }
-        .fin-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; }
-        .budget-euro { color: #ffff4d; }
-        .budget-usd { color: #2ecc71; }
-        .budget-gold { color: #f1c40f; }
+  .hero{border:1px solid var(--line);border-radius:4px;padding:40px 24px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden;
+    background:linear-gradient(180deg, rgba(0,229,255,0.03), transparent 55%), var(--bg-1);}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+    background-size:32px 32px; mask-image:radial-gradient(ellipse at center, black 40%, transparent 80%);}
+  .hero-logo{font-family:var(--f-display);font-size:38px;font-weight:900;letter-spacing:2px;position:relative;margin-bottom:4px;}
+  .hero-logo .vetca{color:var(--white);} .hero-logo .box{color:var(--red);text-shadow:0 0 24px rgba(255,43,78,.6);}
+  .hero-sub{color:var(--dim);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:26px;position:relative;}
+  .statuscore{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:30px;border:1px solid var(--line-lit);background:rgba(255,255,255,0.02);margin-bottom:14px;position:relative;}
+  .statuscore .dot{width:10px;height:10px;border-radius:50%;}
+  .statuscore.on .dot{background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite;}
+  .statuscore.off .dot{background:var(--red);box-shadow:0 0 10px var(--red);}
+  .statuscore.unknown .dot{background:var(--dim);}
+  .statuscore .txt{font-family:var(--f-display);font-size:13px;letter-spacing:2px;}
+  .statuscore.on .txt{color:var(--green);} .statuscore.off .txt{color:var(--red);} .statuscore.unknown .txt{color:var(--dim);}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+  .livetag{display:block;font-size:9px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;position:relative;}
+  .ipbox{display:inline-flex;align-items:center;gap:12px;background:var(--bg-0);border:1px solid var(--cyan);padding:11px 20px;border-radius:4px;position:relative;font-family:var(--f-display);font-size:14px;letter-spacing:.5px;color:var(--cyan);}
+  .ipbox button{background:var(--cyan);color:#00232b;border:none;padding:7px 14px;font-weight:700;font-size:11px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px;}
+  .statgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:480px;margin:22px auto 0;position:relative;}
+  .statchip{background:rgba(255,255,255,0.02);border:1px solid var(--line);border-radius:4px;padding:10px 6px;}
+  .statchip .v{font-family:var(--f-display);font-size:16px;color:var(--white);}
+  .statchip .l{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+  .cta-row{margin-top:24px;position:relative;}
 
-        .item-list { flex-grow: 1; overflow-y: auto; max-height: 44vh; padding-right: 2px; margin-top: 4px; }
-        .item-list::-webkit-scrollbar { width: 4px; }
-        .item-list::-webkit-scrollbar-thumb { background: #2c3545; border-radius: 10px; }
-        
-        .player-row { background: #1e2538; padding: 8px 10px; border-radius: 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #2c3545; }
-        .player-info { display: flex; flex-direction: column; gap: 2px; }
-        .badge { display: inline-block; padding: 1px 4px; font-size: 9px; font-weight: bold; border-radius: 3px; margin-right: 4px; color: #fff; text-align: center; min-width: 28px; }
-        .badge-kl { background: #ff4d4d; } .badge-def { background: #2e86de; } .badge-os { background: #f1c40f; color: #111; } .badge-for { background: #10ac84; }
-        .ovr-rating { font-weight: bold; color: #ffff4d; font-size: 13px; background: rgba(255,255,77,0.1); padding: 1px 5px; border-radius: 4px; }
-        
-        table { width: 100%; border-collapse: collapse; background: #1e2538; border-radius: 8px; overflow: hidden; font-size: 11px; border: 1px solid #2c3545; }
-        th, td { padding: 6px 4px; text-align: center; border-bottom: 1px solid #2c3545; }
-        th { background: #252e45; color: #00d2d3; font-weight: bold; }
-        .user-row { background: #0f343a !important; font-weight: bold; color: #00d2d3; }
+  .btn{display:inline-block;border:none;padding:10px 20px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-radius:3px;background:var(--cyan);color:#00232b;transition:.15s;}
+  .btn:hover{filter:brightness(1.15);} .btn.red{background:var(--red);color:white;} .btn.violet{background:var(--violet);color:white;}
+  .btn.gold{background:var(--gold);color:#2b1a00;}
+  .btn.ghost{background:transparent;border:1px solid var(--line-lit);color:var(--white);}
+  .btn.ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+  .btn:disabled{opacity:.35;cursor:not-allowed;filter:none;}
+  .btn.small{padding:6px 12px;font-size:11px;}
+  .btn.tiny{padding:4px 9px;font-size:10px;}
 
-        .scoreboard { background: #0a0c10; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 10px; border: 1px solid #2c3545; }
-        .score { font-size: 28px; font-weight: bold; color: #ffff4d; margin: 4px 0; letter-spacing: 2px; }
-        .m-timer { color: #ff4d4d; font-weight: bold; font-size: 14px; }
-        .commentary { background: #0a0c10; height: 130px; overflow-y: auto; padding: 8px; border-radius: 6px; font-size: 11px; display: flex; flex-direction: column-reverse; border: 1px solid #2c3545; line-height: 1.4; }
-        .c-line { margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px dashed #1e2538; }
-        .c-goal { color: #ffff4d; font-weight: bold; }
+  .weekstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+  .daytile{background:var(--bg-2);border:1px solid var(--line);border-radius:3px;padding:12px 6px;text-align:center;}
+  .daytile .d{font-family:var(--f-display);font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .daytile .h{font-size:12px;color:var(--white);}
 
-        .borsa-card { background: #1e2538; padding: 10px; border-radius: 8px; border: 1px solid #2c3545; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-        .msg-item { background: #1e2538; border-left: 3px solid #e74c3c; padding: 8px; border-radius: 6px; margin-bottom: 6px; font-size: 11px; text-align: left; }
-        .museum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-        .trophy-card { background: #1e2538; border: 1px solid #ffff4d; border-radius: 8px; padding: 8px; text-align: center; font-size: 11px; color: #ffff4d; }
+  /* RANKS */
+  .rankgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:22px;}
+  .rankcard{border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--bg-2);position:relative;}
+  .rankcard.tier-vip{border-color:rgba(0,229,255,.4);}
+  .rankcard.tier-uvip{border-color:rgba(124,92,255,.4);}
+  .rankcard.tier-mvip{border-color:rgba(255,176,46,.45);}
+  .rankcard.tier-sponsor{border-color:rgba(255,43,78,.5);background:linear-gradient(160deg, rgba(255,43,78,.10), rgba(255,176,46,.06));}
+  .rankcard h3{font-size:15px;margin:0 0 8px;}
+  .rankcard.tier-vip h3{color:var(--cyan);} .rankcard.tier-uvip h3{color:var(--violet);}
+  .rankcard.tier-mvip h3{color:var(--gold);} .rankcard.tier-sponsor h3{color:var(--red);}
+  .rankcard .rprice{font-family:var(--f-display);color:var(--white);font-size:17px;margin-bottom:10px;}
+  .rankcard ul{list-style:none;padding:0;margin:0 0 14px;font-size:11px;color:var(--dim);}
+  .rankcard ul li{padding:4px 0;border-bottom:1px dashed var(--line);}
+  .rankcard .owned{font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-top:6px;display:block;}
+  .rankbadge{display:inline-block;font-size:9px;padding:2px 6px;border-radius:2px;margin-left:5px;text-transform:uppercase;font-weight:700;vertical-align:middle;}
+  .rankbadge.vip{background:var(--cyan);color:#00232b;} .rankbadge.uvip{background:var(--violet);color:white;}
+  .rankbadge.mvip{background:var(--gold);color:#2b1a00;} .rankbadge.sponsor{background:linear-gradient(90deg,var(--red),var(--gold));color:white;}
 
-        .formation-card { background: #1e2538; padding: 10px; border-radius: 8px; border: 2px solid #2c3545; margin-bottom: 8px; cursor: pointer; }
-        .formation-card.selected { border-color: #00d2d3; background: #0f343a; }
-        .formation-card b { color: #fff; }
-        .formation-card .f-stats { font-size: 10px; color: #84817a; margin-top: 4px; }
+  /* SHOP */
+  .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+  .slot{background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:14px 8px;text-align:center;position:relative;transition:.15s;}
+  .slot:hover{border-color:var(--cyan);}
+  .slot .icon{font-size:28px;display:block;margin-bottom:8px;}
+  .slot .iname{font-size:12px;font-weight:600;min-height:30px;display:flex;align-items:center;justify-content:center;}
+  .slot .price{color:var(--cyan);font-family:var(--f-display);font-size:12px;margin:6px 0;}
+  .slot .stockbadge{position:absolute;top:6px;right:6px;font-size:9px;color:var(--dim);}
 
-        .status-badge { font-size: 8px; padding: 1px 4px; border-radius: 3px; margin-left: 4px; font-weight: bold; }
-        .status-injured { background: #ee5253; color: #fff; }
-        .status-suspended { background: #2c3545; color: #ffff4d; border: 1px solid #ffff4d; }
+  /* FORMS */
+  .formwrap{max-width:360px;margin:0 auto;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+  .field input, .field select, .field textarea{width:100%;background:var(--bg-0);border:1px solid var(--line);color:var(--white);padding:9px 10px;font-size:14px;border-radius:3px;font-family:var(--f-body);}
+  .field textarea{resize:vertical;min-height:80px;}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:none;border-color:var(--cyan);}
+  .tabbar{display:flex;margin-bottom:16px;border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+  .tabbtn{flex:1;background:var(--bg-0);border:none;color:var(--dim);padding:10px;font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:600;}
+  .tabbtn.active{background:var(--red);color:white;}
+  .errmsg{color:var(--red);font-size:12px;margin-top:8px;min-height:16px;} .okmsg{color:var(--green);font-size:12px;margin-top:8px;min-height:16px;}
 
-        .champion-overlay {
-            position: fixed; inset: 0; background: rgba(5,7,12,0.92);
-            display: flex; align-items: center; justify-content: center;
-            z-index: 999; flex-direction: column; gap: 14px; text-align: center; padding: 20px;
-        }
-        .champion-trophy { font-size: 64px; animation: bounce 0.8s infinite alternate; }
-        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-18px); } }
-        .confetti-piece {
-            position: absolute; top: -10px; width: 8px; height: 14px; opacity: 0.9;
-            animation: fall linear infinite;
-        }
-        @keyframes fall {
-            from { transform: translateY(-10px) rotate(0deg); }
-            to { transform: translateY(110vh) rotate(360deg); }
-        }
-    </style>
+  /* PROFILE */
+  .profilehead{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .avatar{width:48px;height:48px;background:linear-gradient(135deg,var(--red),#7a0f22);border:1px solid var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-size:16px;border-radius:3px;}
+  .badge{display:inline-block;font-size:9px;padding:3px 7px;border-radius:2px;margin-left:6px;vertical-align:middle;text-transform:uppercase;font-weight:700;}
+  .badge.admin{background:var(--violet);color:white;}
+  .invlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .invchip{background:var(--bg-2);border:1px solid var(--line);padding:6px 10px;font-size:12px;border-radius:3px;}
+
+  /* GIVEAWAYS */
+  .giveaway{border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px;background:var(--bg-2);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;}
+  .giveaway.ended{opacity:.55;}
+  .giveaway h3{font-size:14px;margin:0 0 4px;color:var(--white);}
+  .giveaway .prize{color:var(--gold);font-size:12px;}
+  .giveaway .countdown{font-family:var(--f-display);color:var(--green);font-size:15px;}
+  .giveaway .meta{font-size:11px;color:var(--dim);margin-top:4px;}
+  .giveaway .winner{color:var(--gold);font-family:var(--f-display);font-size:13px;}
+
+  /* TICKETS */
+  .ticketrow{border:1px solid var(--line);border-radius:4px;padding:12px 14px;margin-bottom:10px;background:var(--bg-2);cursor:pointer;}
+  .ticketrow:hover{border-color:var(--cyan);}
+  .ticketrow .trow-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .tstatus{font-size:9px;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;}
+  .tstatus.open{background:rgba(0,229,255,.15);color:var(--cyan);}
+  .tstatus.answered{background:rgba(124,92,255,.18);color:var(--violet);}
+  .tstatus.closed{background:rgba(92,113,131,.2);color:var(--dim);}
+  .ticketthread{border:1px solid var(--cyan);border-radius:6px;padding:16px;background:var(--bg-2);margin-bottom:14px;}
+  .msg{padding:9px 12px;border-radius:4px;margin-bottom:8px;font-size:13px;max-width:85%;}
+  .msg.user{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);}
+  .msg.admin{background:rgba(124,92,255,.1);border:1px solid rgba(124,92,255,.3);margin-left:auto;}
+  .msg .who{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+
+  /* JETON */
+  .tiktokbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:18px;flex-wrap:wrap;}
+  .tiktokbox .handle{font-family:var(--f-display);color:#ff2b6f;font-size:15px;}
+  .tiktokbox .btnrow{display:flex;gap:8px;flex-wrap:wrap;}
+  .steplist{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steplist li{position:relative;padding:11px 12px 11px 42px;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;margin-bottom:8px;font-size:13px;}
+  .steplist li::before{counter-increment:step;content:counter(step);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:var(--cyan);color:#00232b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-size:11px;font-weight:700;}
+  .jetongrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
+  .jetoncard{border:1px solid var(--line);border-radius:6px;padding:20px 14px;text-align:center;background:var(--bg-2);position:relative;}
+  .jetoncard.best{border-color:var(--gold);background:linear-gradient(160deg, rgba(255,176,46,.12), transparent);}
+  .jetoncard .besttag{font-size:9px;color:var(--gold);letter-spacing:1px;margin-bottom:8px;}
+  .jetoncard .jn{font-family:var(--f-display);font-size:22px;color:var(--white);}
+  .jetoncard .jl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+  .jetoncard .arrow{color:var(--dim);font-size:13px;margin:6px 0;}
+  .jetoncard .balance{font-family:var(--f-display);font-size:17px;color:var(--cyan);}
+  .jetoncard .bonus{font-size:11px;color:var(--green);margin-top:4px;}
+
+  /* SIRALAMA */
+  .lbrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);}
+  .lbrow:last-child{border-bottom:none;}
+  .lbrank{font-family:var(--f-display);width:26px;text-align:center;color:var(--dim);font-size:14px;flex-shrink:0;}
+  .lbrow:nth-child(1) .lbrank{color:var(--gold);font-size:19px;}
+  .lbrow:nth-child(2) .lbrank{color:#c7ccd1;font-size:16px;}
+  .lbrow:nth-child(3) .lbrank{color:#c98a4b;font-size:16px;}
+  .lbname{flex:1;font-size:14px;}
+  .lbbal{font-family:var(--f-display);color:var(--cyan);font-size:13px;}
+
+  /* DUYURU */
+  .announce{background:rgba(255,176,46,.06);border:1px solid rgba(255,176,46,.3);border-radius:4px;padding:10px 14px;margin-bottom:8px;font-size:12px;color:var(--white);text-align:left;}
+  .announce .atime{color:var(--dim);font-size:10px;display:block;margin-top:3px;}
+
+  /* PROMOSYON */
+  .promobox{max-width:380px;margin:0 auto;}
+  .promoresult{font-size:13px;margin-top:10px;min-height:18px;}
+  .promoresult.ok{color:var(--green);} .promoresult.err{color:var(--red);}
+  .promocoderow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .promocoderow:last-child{border-bottom:none;}
+  .promocoderow .code{font-family:var(--f-display);color:var(--gold);letter-spacing:1px;}
+
+  /* KURALLAR */
+  .rulelist{list-style:none;counter-reset:rule;padding:0;margin:0;}
+  .rulelist li{position:relative;padding:12px 14px 12px 42px;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;margin-bottom:8px;font-size:13px;}
+  .rulelist li::before{counter-increment:rule;content:counter(rule);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;background:var(--red);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-size:10px;font-weight:700;}
+
+  /* REFERANS */
+  .refbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-2);border:1px dashed var(--cyan);border-radius:4px;padding:12px 16px;margin-top:10px;flex-wrap:wrap;}
+  .refbox .code{font-family:var(--f-display);color:var(--cyan);font-size:15px;letter-spacing:1px;}
+
+  /* ADMIN */
+  .infolive{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;flex-wrap:wrap;gap:8px;}
+  .userrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .userrow:last-child{border-bottom:none;}
+  .miniform{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .miniform input, .miniform select{background:var(--bg-0);border:1px solid var(--line);color:var(--white);padding:6px 8px;font-size:12px;border-radius:3px;}
+  .itemrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13px;}
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;}
+  .statcard{background:var(--bg-2);border:1px solid var(--line);padding:12px;text-align:center;border-radius:3px;}
+  .statcard .num{font-family:var(--f-display);font-size:18px;color:var(--cyan);}
+  .statcard .lbl{color:var(--dim);font-size:10px;margin-top:4px;text-transform:uppercase;letter-spacing:.5px;}
+  .schedgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px;}
+  .schedgrid input{background:var(--bg-0);border:1px solid var(--line);color:var(--white);padding:6px 8px;font-size:11px;border-radius:3px;width:100%;}
+  .subtabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+  .subtabs button{background:var(--bg-2);border:1px solid var(--line);color:var(--dim);padding:7px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;border-radius:3px;}
+  .subtabs button.active{color:var(--cyan);border-color:var(--cyan);}
+
+  footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:var(--dim);font-size:11px;letter-spacing:1px;text-transform:uppercase;position:relative;z-index:2;}
+  .hidden{display:none !important;}
+
+  @media (max-width:560px){
+    .weekstrip{grid-template-columns:repeat(4,1fr);}
+    .statgrid3{grid-template-columns:repeat(3,1fr);gap:6px;}
+    .hero-logo{font-size:28px;}
+  }
+</style>
 </head>
 <body>
-
-<div class="container">
-    <div id="scr-auth" class="screen active" style="justify-content: center; align-items: center; text-align: center; gap: 20px;">
-        <h1>MEGA WORLD MANAGER</h1>
-        <p style="color: #84817a; max-width: 80%;">Kulübünüzün başına geçmek ve ilerlemenizi kaydetmek için bir kullanıcı adı girin.</p>
-        
-        <div class="auth-form">
-            <input type="text" id="username-input" class="auth-input" placeholder="Kullanıcı Adı Yazın..." maxlength="20">
-            <input type="password" id="password-input" class="auth-input" placeholder="Şifre Yazın..." maxlength="30">
-            <button onclick="loginNormal()">Giriş Yap / Kaydol</button>
-        </div>
-        
-        <div id="auth-status" style="color: #ff4d4d; font-size: 11px; padding: 0 10px;"></div>
-    </div>
-
-    <div id="scr-setup" class="screen">
-        <h1>MEGA WORLD MANAGER</h1>
-        <h3>Yerel Ligini Seç ve Yönetime Geç</h3>
-        <div style="margin-top:8px;">
-            <select id="setup-league-filter" onchange="filterSetupTeams()">
-                <option value="Süper Lig">Trendyol Süper Lig</option>
-                <option value="Premier League">English Premier League</option>
-                <option value="La Liga">La Liga Santander</option>
-                <option value="Ligue 1">Ligue 1 McDonald's</option>
-            </select>
-        </div>
-        <div class="team-grid" id="setup-teams"></div>
-        <button style="margin-top:10px; padding:12px; font-size:14px;" onclick="startGame()">Kulübün Başına Geç</button>
-    </div>
-
-    <div id="scr-main" class="screen">
-        <div class="user-bar">
-            <div style="display:flex; justify-content:space-between; align-items: center; font-size:13px;">
-                <div>
-                    <span id="bar-team-name" style="color:#00d2d3; font-weight: bold;">Takım</span>
-                    <span id="bar-league-name" style="font-size:11px; color:#84817a; margin-left: 5px;">Lig</span>
-                </div>
-                <div class="user-profile-box">
-                    <img id="user-photo" class="user-avatar" src="https://via.placeholder.com/150/00d2d3/131722?text=M" alt="">
-                    <span id="user-display-name" style="font-size:11px; font-weight:bold;">Oyuncu</span>
-                </div>
-            </div>
-            <div class="fin-row">
-                <span>Euro: <span class="budget-euro" id="bar-euro">1B €</span></span>
-                <span>Dolar: <span class="budget-usd" id="bar-usd">1B $</span></span>
-                <span>Altın: <span class="budget-gold" id="bar-gold">1000 Altın</span></span>
-            </div>
-            <div style="display:flex; gap:6px; margin-top:4px;">
-                <button onclick="saveGameProgress()" style="margin:0; padding:6px; font-size:11px; background:#2ecc71; color:#fff;">💾 Kaydet</button>
-                <button onclick="deleteGameSave()" style="margin:0; padding:6px; font-size:11px; background:#e74c3c; color:#fff;">🗑️ Kaydı Sil</button>
-                <button onclick="logoutUser()" style="margin:0; padding:6px; font-size:11px; background:#2c3545; color:#fff;">🚪 Çıkış</button>
-            </div>
-        </div>
-
-        <div id="sub-squad" class="sub-view">
-            <h3>Kadro Derinliği</h3>
-            <div style="display:flex; justify-content:space-around; margin:6px 0; background:#1e2538; padding:6px; border-radius:6px; font-size:11px; border:1px solid #2c3545;">
-                <span>Hücum: <b id="team-att-power" style="color:#10ac84">0</b></span>
-                <span>Savunma: <b id="team-def-power" style="color:#2e86de">0</b></span>
-                <span>Kadro: <b id="team-count" style="color:#00d2d3">0</b></span>
-            </div>
-            <div class="item-list" id="squad-list"></div>
-        </div>
-
-        <div id="sub-league" class="sub-view" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <h3 id="league-title-text">Lig Tablosu</h3>
-                <span id="league-week" style="color:#00d2d3; font-weight:bold;">Hafta: 1/12</span>
-            </div>
-            <div style="max-height:32vh; overflow-y:auto; border-radius:8px; border:1px solid #2c3545;">
-                <table>
-                    <thead><tr><th>S</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th></tr></thead>
-                    <tbody id="league-body"></tbody>
-                </table>
-            </div>
-            <div style="margin-top:6px; background:#1e2538; padding:8px; border-radius:8px; text-align:center; border:1px solid #2c3545;">
-                <p style="font-size:10px; color:#84817a;">Sıradaki Rakip:</p>
-                <p id="next-opp-text" style="font-weight:bold; font-size:13px; margin:2px 0; color:#fff;"></p>
-                <button onclick="startMatchSimulation()">Haftalık Maçları Oynat</button>
-            </div>
-        </div>
-
-        <div id="sub-transfer" class="sub-view" style="display:none;">
-            <h3>Küresel Transfer Borsası</h3>
-            <select id="market-league-filter" onchange="updateUI()">
-                <option value="ALL">Tüm Liglerden Oyuncular</option>
-                <option value="Süper Lig">Süper Lig</option>
-                <option value="Premier League">Premier League</option>
-                <option value="La Liga">La Liga</option>
-                <option value="Ligue 1">Ligue 1</option>
-            </select>
-            <div class="item-list" id="market-list"></div>
-        </div>
-
-        <div id="sub-borsa" class="sub-view" style="display:none;">
-            <h3>Finansal Piyasalar (Haftalık Değişir)</h3>
-            <div style="margin-bottom:8px; font-size:11px; color:#84817a; text-align:center;">İşlemler Euro (€) tabanlı gerçekleştirilir.</div>
-            
-            <div class="borsa-card">
-                <div>
-                    <b style="color:#2ecc71;">Amerikan Doları ($)</b><br>
-                    <span>Anlık Kur: <span id="rate-usd" style="color:#ffff4d">0.92 €</span></span>
-                </div>
-                <div style="display:flex; gap:4px;">
-                    <button style="padding:6px; width:60px; margin:0;" onclick="tradeAsset('BUY_USD')">Al</button>
-                    <button style="padding:6px; width:60px; margin:0; background:#ee5253; color:#fff;" onclick="tradeAsset('SELL_USD')">Sat</button>
-                </div>
-            </div>
-
-            <div class="borsa-card">
-                <div>
-                    <b style="color:#f1c40f;">Has Altın (Külçe)</b><br>
-                    <span>Anlık Fiyat: <span id="rate-gold" style="color:#ffff4d">75,000 €</span></span>
-                </div>
-                <div style="display:flex; gap:4px;">
-                    <button style="padding:6px; width:60px; margin:0;" onclick="tradeAsset('BUY_GOLD')">Al</button>
-                    <button style="padding:6px; width:60px; margin:0; background:#ee5253; color:#fff;" onclick="tradeAsset('SELL_GOLD')">Sat</button>
-                </div>
-            </div>
-        </div>
-
-        <div id="sub-academy" class="sub-view" style="display:none;">
-            <h3>Alt Yapı Akademisi</h3>
-            <div style="background:#1e2538; padding:10px; border-radius:8px; border:1px solid #2c3545; text-align:center; margin-bottom:10px;">
-                <p>Mevcut Seviye: <b id="academy-level-txt" style="color:#00d2d3;">1</b></p>
-                <p style="font-size:11px; color:#84817a; margin-bottom:6px;">Seviye arttıkça genç yetenek bulma şansı artar.</p>
-                <button id="academy-up-btn" style="background:#2ecc71; color:#fff;" onclick="upgradeAcademy()">Akademiyi Geliştir (50M €)</button>
-            </div>
-
-            <h3>Kupa Müzesi</h3>
-            <div class="museum-grid" id="museum-box">
-                <p style="color:#84817a; grid-column: 1/-1; text-align:center; font-size:11px; padding:10px;">Henüz kazanılmış kupa bulunmuyor.</p>
-            </div>
-        </div>
-
-        <div id="sub-messages" class="sub-view" style="display:none;">
-            <h3>Kulüp Mesaj Kutusu</h3>
-            <div class="item-list" id="message-box-list" style="max-height:55vh;"></div>
-        </div>
-
-        <div id="sub-tactics" class="sub-view" style="display:none;">
-            <h3>Diziliş / Taktik Seçimi</h3>
-            <div style="font-size:11px; color:#84817a; text-align:center; margin-bottom:8px;">Seçtiğin diziliş hücum/savunma gücünü etkiler.</div>
-            <div id="formation-list"></div>
-        </div>
-
-        <div id="sub-training" class="sub-view" style="display:none;">
-            <h3>Antrenman Sahası</h3>
-            <div style="font-size:11px; color:#84817a; text-align:center; margin-bottom:8px;">Oyuncu başına antrenman ücreti, gücüne göre artar (Maks: 99).</div>
-            <div class="item-list" id="training-list"></div>
-        </div>
-
-        <div class="nav-tabs">
-            <button id="btn-tab-squad" class="tab-btn" onclick="switchTab('squad')">KADRO</button>
-            <button id="btn-tab-league" class="tab-btn" onclick="switchTab('league')">LİG</button>
-            <button id="btn-tab-transfer" class="tab-btn" onclick="switchTab('transfer')">TRANSFER</button>
-            <button id="btn-tab-tactics" class="tab-btn" onclick="switchTab('tactics')">TAKTİK</button>
-            <button id="btn-tab-training" class="tab-btn" onclick="switchTab('training')">ANTRENMAN</button>
-            <button id="btn-tab-borsa" class="tab-btn" onclick="switchTab('borsa')">BORSA</button>
-            <button id="btn-tab-academy" class="tab-btn" onclick="switchTab('academy')">AKADEMİ</button>
-            <button id="btn-tab-messages" class="tab-btn" onclick="switchTab('messages')">MESAJ (1)</button>
-        </div>
-    </div>
-
-    <div id="scr-match" class="screen">
-        <h2>Canlı Skor Merkezi</h2>
-        <div class="scoreboard">
-            <div id="m-teams" style="color:#84817a; font-size:12px; font-weight:bold;"></div>
-            <div class="score" id="m-score">0 - 0</div>
-            <div id="m-timer" class="m-timer">00:00</div>
-        </div>
-        <div class="commentary" id="m-commentary"></div>
-        <button id="m-end-btn" style="display:none;" onclick="endMatchAndReturn()">Günü Tamamla & Dön</button>
-    </div>
-</div>
-
-<script>
-    let currentUser = null;
-
-    // --- KAYIT / GİRİŞ SİSTEMİ (localStorage tabanlı) ---
-    const USERS_KEY = "mwm_users";
-    const SESSION_KEY = "mwm_active_user";
-
-    function getUsers() {
-        return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
-    }
-    function saveUsers(users) {
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
-
-    function loginNormal() {
-        const username = document.getElementById("username-input").value.trim();
-        const password = document.getElementById("password-input").value;
-        const statusDiv = document.getElementById("auth-status");
-
-        if (username === "" || password === "") {
-            statusDiv.innerText = "Lütfen kullanıcı adı ve şifre girin!";
-            return;
-        }
-        if (password.length < 4) {
-            statusDiv.innerText = "Şifre en az 4 karakter olmalı!";
-            return;
-        }
-
-        const users = getUsers();
-
-        if (users[username]) {
-            // Kullanıcı var: şifre kontrolü
-            if (users[username].pass !== password) {
-                statusDiv.innerText = "Şifre hatalı! Tekrar deneyin.";
-                return;
-            }
-        } else {
-            // Kullanıcı yok: otomatik kayıt oluştur
-            users[username] = { pass: password, createdAt: Date.now() };
-            saveUsers(users);
-        }
-
-        statusDiv.innerText = "";
-        localStorage.setItem(SESSION_KEY, username);
-        enterAsUser(username);
-    }
-
-    function enterAsUser(username) {
-        currentUser = { displayName: username };
-
-        // Profil alanını girilen isimle güncelle ve ismin ilk harfiyle geçici avatar oluştur
-        document.getElementById("user-display-name").innerText = username;
-        document.getElementById("user-photo").src = `https://via.placeholder.com/150/00d2d3/131722?text=${encodeURIComponent(username.charAt(0).toUpperCase())}`;
-
-        document.getElementById("scr-auth").classList.remove("active");
-
-        // Kayıtlı bir oyun ilerlemesi var mı kontrol et
-        if (loadGameProgress(username)) {
-            // Kayıt bulundu, doğrudan ana ekrana geç
-            document.getElementById("scr-main").classList.add("active");
-            switchTab(currentTab || "squad");
-        } else {
-            // Kayıt yok, takım seçim ekranına geç
-            document.getElementById("scr-setup").classList.add("active");
-            filterSetupTeams();
-        }
-    }
-
-    function logoutUser() {
-        localStorage.removeItem(SESSION_KEY);
-        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-        document.getElementById("scr-auth").classList.add("active");
-        document.getElementById("username-input").value = "";
-        document.getElementById("password-input").value = "";
-    }
-
-    // --- OYUN KAYDETME / YÜKLEME ---
-    function saveGameProgress() {
-        if (!currentUser) return;
-        const saveData = {
-            finance, academyLevel, trophies, messages, teams, players,
-            userTeamId, userLeague, currentWeek, schedules, currentTab,
-            currentFormation, currentSeason
-        };
-        localStorage.setItem("mwm_save_" + currentUser.displayName, JSON.stringify(saveData));
-        alert("Oyun kaydedildi!");
-    }
-
-    function loadGameProgress(username) {
-        const raw = localStorage.getItem("mwm_save_" + username);
-        if (!raw) return false;
-        try {
-            const data = JSON.parse(raw);
-            finance = data.finance;
-            academyLevel = data.academyLevel;
-            trophies = data.trophies;
-            messages = data.messages;
-            teams = data.teams;
-            players = data.players;
-            players.forEach(p => { if (p.injured === undefined) p.injured = 0; if (p.suspended === undefined) p.suspended = 0; });
-            userTeamId = data.userTeamId;
-            userLeague = data.userLeague;
-            currentWeek = data.currentWeek;
-            schedules = data.schedules;
-            currentTab = data.currentTab || "squad";
-            currentFormation = data.currentFormation || "4-4-2";
-            currentSeason = data.currentSeason || 1;
-            return true;
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function deleteGameSave() {
-        if (!currentUser) return;
-        if (!confirm("Kayıtlı ilerlemen silinecek, emin misin?")) return;
-        localStorage.removeItem("mwm_save_" + currentUser.displayName);
-        alert("Kayıt silindi.");
-    }
-
-    // Sayfa açılışında: önceden giriş yapılmışsa otomatik devam et
-    window.addEventListener("load", () => {
-        const savedUser = localStorage.getItem(SESSION_KEY);
-        if (savedUser) {
-            enterAsUser(savedUser);
-        }
-    });
-
-    // --- OYUN LOGIC DEĞİŞKENLERİ ---
-    let finance = {
-        euro: 1000000000,
-        usd: 1000000000,
-        gold: 1000,
-        usdRate: 0.92,
-        goldRate: 75000
-    };
-
-    let academyLevel = 1;
-    let trophies = [];
-    let messages = [
-        { text: "Kulübün başına hoş geldiniz! Başkan olarak 1 Milyar Euro, 1 Milyar Dolar ve 1000 Altın bütçeniz hazır.", type: "system" }
-    ];
-
-    // --- YENİ SİSTEMLER ---
-    let currentSeason = 1;
-    let currentFormation = "4-4-2";
-    const formations = {
-        "4-4-2":   { label: "4-4-2 (Dengeli)",        attMod: 1.00, defMod: 1.00 },
-        "4-3-3":   { label: "4-3-3 (Hücum Ağırlıklı)", attMod: 1.08, defMod: 0.95 },
-        "3-5-2":   { label: "3-5-2 (Orta Saha Hakimiyeti)", attMod: 1.03, defMod: 1.03 },
-        "4-2-3-1": { label: "4-2-3-1 (Modern Denge)",  attMod: 1.05, defMod: 1.02 },
-        "5-3-2":   { label: "5-3-2 (Savunma Ağırlıklı)", attMod: 0.93, defMod: 1.10 }
-    };
-
-    const seasonPrizes = [
-        { rank: 1, amount: 200000000, label: "Şampiyonluk Ödülü" },
-        { rank: 2, amount: 120000000, label: "İkincilik Ödülü" },
-        { rank: 3, amount: 70000000,  label: "Üçüncülük Ödülü" },
-        { rank: 4, amount: 35000000,  label: "Avrupa Kupası Ödülü" }
-    ];
-
-    let teams = [
-        // Süper Lig
-        { id: 1, name: "Galatasaray", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 2, name: "Fenerbahçe", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 3, name: "Beşiktaş", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 4, name: "Trabzonspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 5, name: "Başakşehir FK", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 6, name: "Eyüpspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 7, name: "Antalyaspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 8, name: "Samsunspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 9, name: "Göztepe SK", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 10, name: "Konyaspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 11, name: "Sivasspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 12, name: "Alanyaspor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 13, name: "Rizespor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 51, name: "Kayserispor", league: "Süper Lig", lClass: "lg-sl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-
-        // Premier League
-        { id: 14, name: "Manchester City", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 15, name: "Arsenal FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 16, name: "Liverpool FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 17, name: "Chelsea FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 18, name: "Manchester United", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 19, name: "Tottenham Hotspur", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 20, name: "Aston Villa", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 21, name: "Newcastle United", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 22, name: "West Ham United", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 23, name: "Brighton & Hove", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 24, name: "Everton FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 25, name: "Leicester City", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 26, name: "Fulham FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 52, name: "Brentford FC", league: "Premier League", lClass: "lg-pl", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-
-        // La Liga
-        { id: 27, name: "Real Madrid", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 28, name: "FC Barcelona", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 29, name: "Atlético Madrid", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 30, name: "Real Sociedad", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 31, name: "Villarreal CF", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 32, name: "Real Betis", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 33, name: "Sevilla FC", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 34, name: "Athletic Bilbao", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 35, name: "Girona FC", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 36, name: "Valencia CF", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 37, name: "Celta Vigo", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 38, name: "CA Osasuna", league: "La Liga", lClass: "lg-ll", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-
-        // Ligue 1
-        { id: 39, name: "Paris Saint-Germain", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 40, name: "AS Monaco", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 41, name: "Olympique Marseille", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 42, name: "Olympique Lyon", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 43, name: "Lille OSC", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 44, name: "Stade Rennais", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 45, name: "OGC Nice", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 46, name: "RC Lens", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 47, name: "Stade Reims", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 48, name: "Strasbourg", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 49, name: "Stade Brestois", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 },
-        { id: 50, name: "FC Nantes", league: "Ligue 1", lClass: "lg-l1", p:0, w:0, d:0, l:0, o:0, att:0, def:0 }
-    ];
-
-    let players = [
-        { id: 1, name: "Fernando Muslera", pos: "KL", ovr: 82, price: 5000000, teamId: 1 },
-        { id: 2, name: "Victor Osimhen", pos: "FOR", ovr: 89, price: 80000000, teamId: 1 },
-        { id: 3, name: "Mauro Icardi", pos: "FOR", ovr: 84, price: 25000000, teamId: 1 },
-        { id: 4, name: "Fred Rodrigues", pos: "OS", ovr: 82, price: 15000000, teamId: 2 },
-        { id: 5, name: "Youssef En-Nesyri", pos: "FOR", ovr: 81, price: 22000000, teamId: 2 },
-        { id: 6, name: "Rafa Silva", pos: "OS", ovr: 83, price: 16000000, teamId: 3 },
-        { id: 7, name: "Ciro Immobile", pos: "FOR", ovr: 80, price: 10000000, teamId: 3 },
-        { id: 8, name: "Uğurcan Çakır", pos: "KL", ovr: 80, price: 9000000, teamId: 4 },
-        { id: 9, name: "Erling Haaland", pos: "FOR", ovr: 92, price: 160000000, teamId: 14 },
-        { id: 10, name: "Kevin De Bruyne", pos: "OS", ovr: 90, price: 60000000, teamId: 14 },
-        { id: 11, name: "Bukayo Saka", pos: "FOR", ovr: 88, price: 110000000, teamId: 15 },
-        { id: 12, name: "Mohamed Salah", pos: "FOR", ovr: 89, price: 70000000, teamId: 16 },
-        { id: 13, name: "Kylian Mbappé", pos: "FOR", ovr: 92, price: 170000000, teamId: 27 },
-        { id: 14, name: "Jude Bellingham", pos: "OS", ovr: 90, price: 140000000, teamId: 27 },
-        { id: 15, name: "Lamine Yamal", pos: "FOR", ovr: 87, price: 120000000, teamId: 28 },
-        { id: 16, name: "Ousmane Dembélé", pos: "FOR", ovr: 85, price: 55000000, teamId: 39 }
-    ];
-
-    const namesPool = ["Alper", "Mert", "Derin", "Arda", "Can", "Burak", "Kaan", "Bora", "Emre", "Deniz", "John", "David", "Lucas", "Marc", "Alex", "Pierre", "Rodrigo", "Leo", "Antoine", "Sandro"];
-    const surnamesPool = ["Yılmaz", "Kaya", "Demir", "Çelik", "Smith", "Jones", "Garcia", "Martins", "Silva", "Dupont", "Müller", "Gomez", "Fernandez", "Öztürk", "Aydın", "Russo", "Becker"];
-    const positions = ["KL", "DEF", "OS", "FOR"];
-
-    function generateRemainingPlayers() {
-        let currentCount = players.length;
-        let totalTarget = 370;
-        let teamIds = teams.map(t => t.id);
-        
-        for (let i = currentCount + 1; i <= totalTarget; i++) {
-            let randName = namesPool[Math.floor(Math.random() * namesPool.length)] + " " + surnamesPool[Math.floor(Math.random() * surnamesPool.length)];
-            let randPos = positions[Math.floor(Math.random() * positions.length)];
-            let randOvr = Math.floor(Math.random() * 20) + 70;
-            let randPrice = (randOvr - 65) * 2000000 + Math.floor(Math.random() * 5000000);
-            let targetTeamId = teamIds[i % teamIds.length];
-
-            players.push({ id: i, name: randName, pos: randPos, ovr: randOvr, price: randPrice, teamId: targetTeamId, injured: 0, suspended: 0 });
-        }
-    }
-
-    generateRemainingPlayers();
-    players.forEach(p => { if (p.injured === undefined) p.injured = 0; if (p.suspended === undefined) p.suspended = 0; });
-
-    let userTeamId = null;
-    let userLeague = "";
-    let currentWeek = 1;
-    let schedules = {};
-    let matchInterval = null;
-    let currentTab = "squad";
-
-    function filterSetupTeams() {
-        const filterVal = document.getElementById("setup-league-filter").value;
-        const grid = document.getElementById("setup-teams");
-        grid.innerHTML = "";
-        
-        teams.forEach(t => {
-            if(t.league === filterVal) {
-                const card = document.createElement("div");
-                card.className = "team-card";
-                card.id = `setup-t-${t.id}`;
-                if(t.id === userTeamId) card.classList.add("selected");
-                card.innerHTML = `<b>${t.name}</b><br><span class="team-league-tag ${t.lClass}">${t.league}</span>`;
-                card.onclick = () => {
-                    document.querySelectorAll(".team-grid .team-card").forEach(c => c.classList.remove("selected"));
-                    card.classList.add("selected");
-                    userTeamId = t.id;
-                    userLeague = t.league;
-                };
-                grid.appendChild(card);
-            }
-        });
-    }
-
-    function calculateTeamPowers() {
-        teams.forEach(t => {
-            let teamPlayers = players.filter(p => p.teamId === t.id && !p.injured && !p.suspended);
-            if(teamPlayers.length === 0) { t.att = 65; t.def = 65; return; }
-            
-            let attSum = 0, attCount = 0, defSum = 0, defCount = 0;
-            teamPlayers.forEach(p => {
-                if(p.pos === "FOR" || p.pos === "OS") { attSum += p.ovr; attCount++; }
-                if(p.pos === "DEF" || p.pos === "KL") { defSum += p.ovr; defCount++; }
-            });
-            let baseAtt = Math.round(attSum / (attCount || 1));
-            let baseDef = Math.round(defSum / (defCount || 1));
-
-            if (t.id === userTeamId) {
-                let f = formations[currentFormation] || formations["4-4-2"];
-                baseAtt = Math.round(baseAtt * f.attMod);
-                baseDef = Math.round(baseDef * f.defMod);
-            }
-
-            t.att = baseAtt;
-            t.def = baseDef;
-        });
-    }
-
-    function generateLeaguesSchedules() {
-        let leagues = ["Süper Lig", "Premier League", "La Liga", "Ligue 1"];
-        leagues.forEach(lg => {
-            let lgTeams = teams.filter(t => t.league === lg).map(t => t.id);
-            if (lgTeams.length % 2 !== 0) lgTeams.push(-1); 
-            
-            let numTeams = lgTeams.length;
-            let rounds = numTeams - 1;
-            schedules[lg] = [];
-
-            for (let r = 0; r < rounds; r++) {
-                let roundMatches = [];
-                for (let i = 0; i < numTeams / 2; i++) {
-                    if (lgTeams[i] !== -1 && lgTeams[numTeams - 1 - i] !== -1) {
-                        roundMatches.push({ home: lgTeams[i], away: lgTeams[numTeams - 1 - i] });
-                    }
-                }
-                schedules[lg].push(roundMatches);
-                lgTeams.splice(1, 0, lgTeams.pop());
-            }
-        });
-    }
-
-    function startGame() {
-        if(userTeamId === null) { alert("Lütfen yönetmek istediğin kulübü seç!"); return; }
-        calculateTeamPowers();
-        generateLeaguesSchedules();
-        document.getElementById("scr-setup").classList.remove("active");
-        document.getElementById("scr-main").classList.add("active");
-        switchTab("squad");
-    }
-
-    function switchTab(tabName) {
-        currentTab = tabName;
-        document.querySelectorAll(".sub-view").forEach(v => v.style.display = "none");
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active-tab"));
-        
-        document.getElementById(`sub-${tabName}`).style.display = "block";
-        document.getElementById(`btn-tab-${tabName}`).classList.add("active-tab");
-        updateUI();
-    }
-
-    function createPlayerRow(p, isMarket) {
-        const row = document.createElement("div");
-        row.className = "player-row";
-        const badgeClass = `badge-${p.pos.toLowerCase()}`;
-        const formattedPrice = (p.price / 1000000).toFixed(1) + "M €";
-
-        let statusHTML = "";
-        if (p.injured > 0) statusHTML = `<span class="status-badge status-injured">SAKAT (${p.injured})</span>`;
-        else if (p.suspended > 0) statusHTML = `<span class="status-badge status-suspended">CEZALI (${p.suspended})</span>`;
-        
-        let buttonHTML = "";
-        if (isMarket) {
-            buttonHTML = `<button style="width:65px; padding:6px 2px; margin:0;" onclick="buyPlayer(${p.id})">Al</button>`;
-        } else {
-            buttonHTML = `<button style="width:65px; padding:6px 2px; margin:0; background:#ee5253; color:#fff;" onclick="sellPlayer(${p.id})">Sat</button>`;
-        }
-
-        row.innerHTML = `
-            <div class="player-info">
-                <div><span class="badge ${badgeClass}">${p.pos}</span><b>${p.name}</b>${statusHTML}</div>
-                <div style="font-size:11px; color:#84817a;">Değer: <span style="color:#ffff4d">${formattedPrice}</span></div>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-                <span class="ovr-rating">${p.ovr}</span>
-                ${buttonHTML}
-            </div>
-        `;
-        return row;
-    }
-
-    function buyPlayer(playerId) {
-        let p = players.find(x => x.id === playerId);
-        if (finance.euro < p.price) {
-            alert("Bütçeniz bu transfer için yetersiz! Borsa sekmesinden Euro edinin.");
-            return;
-        }
-        finance.euro -= p.price;
-        p.teamId = userTeamId;
-        addMessage(`Yeni Transfer: ${p.name} (${p.pos}) kulübümüze katıldı.`, "transfer");
-        calculateTeamPowers();
-        updateUI();
-    }
-
-    function sellPlayer(playerId) {
-        let p = players.find(x => x.id === playerId);
-        let myPlayers = players.filter(pl => pl.teamId === userTeamId);
-        if (myPlayers.length <= 11) {
-            alert("İlk 11 kurabilmek için kadroda en az 11 oyuncu kalmalıdır!");
-            return;
-        }
-        finance.euro += Math.round(p.price * 0.85);
-        p.teamId = null;
-        addMessage(`${p.name} başarıyla satıldı, kasaya kaynak sağlandı.`, "transfer");
-        calculateTeamPowers();
-        updateUI();
-    }
-
-    function tradeAsset(action) {
-        if (action === 'BUY_USD') {
-            let cost = 1000000 * finance.usdRate;
-            if (finance.euro >= cost) { finance.euro -= cost; finance.usd += 1000000; } 
-            else { alert("Yetersiz Euro bütçesi!"); }
-        } else if (action === 'SELL_USD') {
-            if (finance.usd >= 1000000) { finance.usd -= 1000000; finance.euro += 1000000 * finance.usdRate; } 
-            else { alert("Yetersiz Dolar rezervi!"); }
-        } else if (action === 'BUY_GOLD') {
-            let cost = finance.goldRate;
-            if (finance.euro >= cost) { finance.euro -= cost; finance.gold += 1; } 
-            else { alert("Yetersiz Euro bütçesi!"); }
-        } else if (action === 'SELL_GOLD') {
-            if (finance.gold >= 1) { finance.gold -= 1; finance.euro += finance.goldRate; } 
-            else { alert("Yetersiz Altın rezervi!"); }
-        }
-        updateUI();
-    }
-
-    function upgradeAcademy() {
-        if (finance.euro >= 50000000) {
-            finance.euro -= 50000000;
-            academyLevel++;
-            document.getElementById("academy-level-txt").innerText = academyLevel;
-            addMessage(`Alt yapı akademisi seviye ${academyLevel} sürümüne yükseltildi.`, "academy");
-            alert("Akademi başarıyla geliştirildi!");
-        } else {
-            alert("Yetersiz Euro! 50M € gerekli.");
-        }
-        updateUI();
-    }
-
-    function renderTacticsTab() {
-        const list = document.getElementById("formation-list");
-        list.innerHTML = "";
-        Object.keys(formations).forEach(key => {
-            const f = formations[key];
-            const card = document.createElement("div");
-            card.className = "formation-card" + (key === currentFormation ? " selected" : "");
-            card.innerHTML = `
-                <b>${f.label}</b>
-                <div class="f-stats">Hücum Çarpanı: x${f.attMod.toFixed(2)} &nbsp;|&nbsp; Savunma Çarpanı: x${f.defMod.toFixed(2)}</div>
-            `;
-            card.onclick = () => selectFormation(key);
-            list.appendChild(card);
-        });
-    }
-
-    function selectFormation(key) {
-        currentFormation = key;
-        calculateTeamPowers();
-        addMessage(`Diziliş "${formations[key].label}" olarak değiştirildi.`, "system");
-        updateUI();
-    }
-
-    function trainingCost(ovr) {
-        return Math.round((ovr - 60) * 1200000 + 3000000);
-    }
-
-    function renderTrainingTab() {
-        const list = document.getElementById("training-list");
-        list.innerHTML = "";
-        let myPlayers = players.filter(p => p.teamId === userTeamId);
-        myPlayers.forEach(p => {
-            const row = document.createElement("div");
-            row.className = "player-row";
-            const badgeClass = `badge-${p.pos.toLowerCase()}`;
-            const cost = trainingCost(p.ovr);
-            const maxed = p.ovr >= 99;
-
-            row.innerHTML = `
-                <div class="player-info">
-                    <div><span class="badge ${badgeClass}">${p.pos}</span><b>${p.name}</b></div>
-                    <div style="font-size:11px; color:#84817a;">Antrenman Ücreti: <span style="color:#ffff4d">${maxed ? "Maks. Seviye" : (cost/1000000).toFixed(1) + "M €"}</span></div>
-                </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <span class="ovr-rating">${p.ovr}</span>
-                    <button style="width:75px; padding:6px 2px; margin:0;" ${maxed ? "disabled" : ""} onclick="trainPlayer(${p.id})">Geliştir</button>
-                </div>
-            `;
-            list.appendChild(row);
-        });
-    }
-
-    function trainPlayer(playerId) {
-        let p = players.find(x => x.id === playerId);
-        if (!p || p.ovr >= 99) return;
-        const cost = trainingCost(p.ovr);
-        if (finance.euro < cost) {
-            alert("Antrenman için yetersiz bütçe!");
-            return;
-        }
-        finance.euro -= cost;
-        p.ovr += 1;
-        addMessage(`${p.name} antrenmanlarla gelişti! Yeni güç: ${p.ovr}`, "training");
-        calculateTeamPowers();
-        updateUI();
-    }
-
-    // --- SAKATLIK / CEZA SİSTEMİ ---
-    function tickInjuriesAndSuspensions() {
-        players.forEach(p => {
-            if (p.injured > 0) p.injured--;
-            if (p.suspended > 0) p.suspended--;
-        });
-    }
-
-    function rollInjuriesAndSuspensions() {
-        let myPlayers = players.filter(p => p.teamId === userTeamId && !p.injured && !p.suspended);
-        myPlayers.forEach(p => {
-            const roll = Math.random();
-            if (roll < 0.04) {
-                p.injured = Math.floor(Math.random() * 3) + 1;
-                addMessage(`${p.name} maçta sakatlandı! ${p.injured} hafta kadro dışı.`, "injury");
-            } else if (roll < 0.07) {
-                p.suspended = 1;
-                addMessage(`${p.name} gördüğü karttan dolayı cezalı! 1 hafta kadro dışı.`, "injury");
-            }
-        });
-    }
-
-    // --- SES EFEKTLERİ (Web Audio API, dosya gerektirmez) ---
-    let audioCtx = null;
-    function getAudioCtx() {
-        if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        return audioCtx;
-    }
-    function playTone(freq, duration, type) {
-        try {
-            const ctx = getAudioCtx();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = type || "sine";
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.15, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + duration);
-        } catch (e) { /* ses desteklenmiyor, sessizce geç */ }
-    }
-    function playGoalSound() {
-        playTone(523, 0.12, "triangle");
-        setTimeout(() => playTone(784, 0.18, "triangle"), 120);
-    }
-    function playWhistleSound() {
-        playTone(1800, 0.35, "square");
-    }
-
-    // --- SEZON SONU ÖDÜLLERİ VE ŞAMPİYONLUK ANİMASYONU ---
-    function distributeSeasonRewards() {
-        let sorted = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
-        let myRank = sorted.findIndex(t => t.id === userTeamId) + 1;
-        let prize = seasonPrizes.find(pr => pr.rank === myRank);
-        if (prize) {
-            finance.euro += prize.amount;
-            addMessage(`${prize.label}: Kasanıza ${(prize.amount/1000000).toFixed(0)}M € eklendi! (${myRank}. sıra)`, "reward");
-        }
-        return myRank;
-    }
-
-    function showChampionAnimation() {
-        const overlay = document.createElement("div");
-        overlay.className = "champion-overlay";
-
-        const colors = ["#ffff4d", "#00d2d3", "#2ecc71", "#ee5253", "#5f27cd"];
-        let confettiHTML = "";
-        for (let i = 0; i < 40; i++) {
-            const left = Math.random() * 100;
-            const delay = Math.random() * 2;
-            const dur = 2 + Math.random() * 2;
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            confettiHTML += `<div class="confetti-piece" style="left:${left}%; background:${color}; animation-duration:${dur}s; animation-delay:${delay}s;"></div>`;
-        }
-
-        overlay.innerHTML = `
-            ${confettiHTML}
-            <div class="champion-trophy">🏆</div>
-            <h1 style="color:#ffff4d;">ŞAMPİYONLUK!</h1>
-            <p style="color:#fff;">${userLeague} liginde bu sezon şampiyon oldunuz!</p>
-            <button style="max-width:200px;" onclick="this.closest('.champion-overlay').remove()">Kapat</button>
-        `;
-        document.body.appendChild(overlay);
-        playGoalSound();
-    }
-
-    function startNewSeason() {
-        teams.forEach(t => { t.p = 0; t.w = 0; t.d = 0; t.l = 0; t.o = 0; });
-        currentWeek = 1;
-        currentSeason++;
-        generateLeaguesSchedules();
-        calculateTeamPowers();
-        addMessage(`${currentSeason}. sezon başladı! Yeni fikstür oluşturuldu.`, "system");
-    }
-
-    function addMessage(text, type) {
-
-        messages.unshift({ text: text, type: type });
-    }
-
-    function updateUI() {
-        let userTeam = teams.find(t => t.id === userTeamId);
-        if (!userTeam) return;
-
-        document.getElementById("bar-team-name").innerText = userTeam.name;
-        document.getElementById("bar-league-name").innerText = userLeague;
-        
-        document.getElementById("bar-euro").innerText = (finance.euro / 1000000).toFixed(1) + "M €";
-        document.getElementById("bar-usd").innerText = (finance.usd / 1000000).toFixed(1) + "M $";
-        document.getElementById("bar-gold").innerText = finance.gold + " Altın";
-
-        let myPlayers = players.filter(p => p.teamId === userTeamId);
-        document.getElementById("team-count").innerText = myPlayers.length;
-        document.getElementById("team-att-power").innerText = userTeam.att;
-        document.getElementById("team-def-power").innerText = userTeam.def;
-        
-        if (currentTab === "squad") {
-            let squadList = document.getElementById("squad-list");
-            squadList.innerHTML = "";
-            myPlayers.forEach(p => squadList.appendChild(createPlayerRow(p, false)));
-        }
-
-        let lgSchedule = schedules[userLeague];
-        let maxWeeks = lgSchedule ? lgSchedule.length : 12;
-        document.getElementById("league-week").innerText = `Hafta: ${currentWeek}/${maxWeeks}`;
-
-        if (currentTab === "league") {
-            document.getElementById("league-title-text").innerText = `${userLeague} Puan Durumu`;
-            let currentRoundMatches = lgSchedule && currentWeek <= lgSchedule.length ? lgSchedule[currentWeek - 1] : null;
-            let nextOppName = "Sezon Tamamlandı";
-            
-            if (currentRoundMatches) {
-                let myMatch = currentRoundMatches.find(m => m.home === userTeamId || m.away === userTeamId);
-                if (myMatch) {
-                    let oppId = myMatch.home === userTeamId ? myMatch.away : myMatch.home;
-                    nextOppName = teams.find(t => t.id === oppId).name + (myMatch.home === userTeamId ? " (Ev)" : " (Depl)");
-                } else {
-                    nextOppName = "BAY (Bu Hafta Maçınız Yok)";
-                }
-            }
-            document.getElementById("next-opp-text").innerText = nextOppName;
-
-            let leagueBody = document.getElementById("league-body");
-            leagueBody.innerHTML = "";
-            let sortedTeams = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
-            sortedTeams.forEach((t, i) => {
-                let row = document.createElement("tr");
-                if (t.id === userTeamId) row.className = "user-row";
-                row.innerHTML = `<td>${i+1}</td><td style="text-align:left;">${t.name}</td><td>${t.o}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td><b>${t.p}</b></td>`;
-                leagueBody.appendChild(row);
-            });
-        }
-
-        document.getElementById("rate-usd").innerText = finance.usdRate.toFixed(2) + " €";
-        document.getElementById("rate-gold").innerText = finance.goldRate.toLocaleString() + " €";
-
-        if (currentTab === "transfer") {
-            let mFilter = document.getElementById("market-league-filter").value;
-            let marketList = document.getElementById("market-list");
-            marketList.innerHTML = "";
-            let marketPlayers = players.filter(p => p.teamId !== userTeamId);
-            marketPlayers.forEach(p => {
-                let origTeam = teams.find(t => t.id === p.teamId);
-                if (mFilter === "ALL" || (origTeam && origTeam.league === mFilter)) {
-                    marketList.appendChild(createPlayerRow(p, true));
-                }
-            });
-        }
-
-        if (currentTab === "tactics") {
-            renderTacticsTab();
-        }
-
-        if (currentTab === "training") {
-            renderTrainingTab();
-        }
-
-        if (currentTab === "messages") {
-            let msgBox = document.getElementById("message-box-list");
-            msgBox.innerHTML = "";
-            messages.forEach(m => {
-                let item = document.createElement("div");
-                item.className = "msg-item";
-                if(m.type === "academy") item.style.borderLeftColor = "#2ecc71";
-                if(m.type === "system") item.style.borderLeftColor = "#00d2d3";
-                item.innerText = m.text;
-                msgBox.appendChild(item);
-            });
-        }
-        document.getElementById("btn-tab-messages").innerText = `MESAJ (${messages.length})`;
-
-        if (currentTab === "academy") {
-            let museumBox = document.getElementById("museum-box");
-            if(trophies.length > 0) {
-                museumBox.innerHTML = "";
-                trophies.forEach(tr => {
-                    museumBox.innerHTML += `<div class="trophy-card">🏆<br><b>${tr}</b><br>Şampiyonu</div>`;
-                });
-            }
-        }
-    }
-
-    function startMatchSimulation() {
-        let lgSchedule = schedules[userLeague];
-        if (!lgSchedule || currentWeek > lgSchedule.length) {
-            alert("Sezon tamamlandı!");
-            return;
-        }
-
-        let myMatch = lgSchedule[currentWeek - 1].find(m => m.home === userTeamId || m.away === userTeamId);
-        
-        if (!myMatch) {
-            alert("Bu hafta takımınız BAY geçiyor! Diğer takımların maçları oynatılıyor...");
-            simulateAllLeaguesThisWeek(0, 0, null);
-            finance.usdRate *= (1 + (Math.random() * 0.08 - 0.04));
-            finance.goldRate *= (1 + (Math.random() * 0.08 - 0.04));
-            checkYouthAcademy();
-            tickInjuriesAndSuspensions();
-            endMatchAndReturn();
-            return;
-        }
-
-        document.getElementById("scr-main").classList.remove("active");
-        document.getElementById("scr-match").classList.add("active");
-
-        let homeTeam = teams.find(t => t.id === myMatch.home);
-        let awayTeam = teams.find(t => t.id === myMatch.away);
-
-        document.getElementById("m-teams").innerText = `${homeTeam.name} vs ${awayTeam.name}`;
-        document.getElementById("m-score").innerText = "0 - 0";
-        
-        let commBox = document.getElementById("m-commentary");
-        commBox.innerHTML = `<div class="c-line">Hakem düdüğünü çaldı, ligde kritik hafta başladı!</div>`;
-        document.getElementById("m-end-btn").style.display = "none";
-        playWhistleSound();
-
-        let minute = 0, hScore = 0, aScore = 0;
-
-        matchInterval = setInterval(() => {
-            minute += 5;
-            if(minute > 90) minute = 90;
-            document.getElementById("m-timer").innerText = `${minute.toString().padStart(2, '0')}:00`;
-
-            let hChance = (homeTeam.att / (homeTeam.att + awayTeam.def)) * 0.08;
-            let aChance = (awayTeam.att / (awayTeam.att + homeTeam.def)) * 0.08;
-            let dice = Math.random();
-
-            if (dice < hChance) {
-                hScore++;
-                document.getElementById("m-score").innerText = `${hScore} - ${aScore}`;
-                commBox.insertAdjacentHTML('afterbegin', `<div class="c-line c-goal">⚽ ${minute}'. GOOOL! ${homeTeam.name} golü buldu! [${hScore}-${aScore}]</div>`);
-                playGoalSound();
-            } else if (dice < hChance + aChance) {
-                aScore++;
-                document.getElementById("m-score").innerText = `${hScore} - ${aScore}`;
-                commBox.insertAdjacentHTML('afterbegin', `<div class="c-line c-goal">⚽ ${minute}'. GOOOL! ${awayTeam.name} fileleri havalandırdı! [${hScore}-${aScore}]</div>`);
-                playGoalSound();
-            }
-
-            if (minute >= 90) {
-                clearInterval(matchInterval);
-                commBox.insertAdjacentHTML('afterbegin', `<div class="c-line" style="color:#00d2d3; font-weight:bold;">Maç bitti! Sonuç: ${hScore} - ${aScore}</div>`);
-                playWhistleSound();
-                simulateAllLeaguesThisWeek(hScore, aScore, myMatch);
-                finance.usdRate *= (1 + (Math.random() * 0.08 - 0.04));
-                finance.goldRate *= (1 + (Math.random() * 0.08 - 0.04));
-                checkYouthAcademy();
-                tickInjuriesAndSuspensions();
-                rollInjuriesAndSuspensions();
-                document.getElementById("m-end-btn").style.display = "block";
-            }
-        }, 100);
-    }
-
-    function simulateAllLeaguesThisWeek(userHScore, userAScore, userMatch) {
-        Object.keys(schedules).forEach(lg => {
-            let roundMatches = schedules[lg][currentWeek - 1];
-            if(!roundMatches) return;
-
-            roundMatches.forEach(m => {
-                let home = teams.find(t => t.id === m.home);
-                let away = teams.find(t => t.id === m.away);
-                let hs, as;
-
-                if (userMatch && lg === userLeague && m === userMatch) {
-                    hs = userHScore; as = userAScore;
-                } else {
-                    let hp = home.att + home.def;
-                    let ap = away.att + away.def;
-                    hs = Math.floor(Math.random() * 3) + (hp > ap ? 1 : 0);
-                    as = Math.floor(Math.random() * 3) + (ap > hp ? 1 : 0);
-                }
-
-                home.o++; away.o++;
-                if(hs > as) { home.w++; home.p += 3; away.l++; }
-                else if(as > hs) { away.w++; away.p += 3; home.l++; }
-                else { home.d++; home.p += 1; away.d++; away.p += 1; }
-            });
-        });
-    }
-
-    function checkYouthAcademy() {
-        let chance = academyLevel * 0.12;
-        if(Math.random() < chance) {
-            let nextId = players.length + 1;
-            let randPos = positions[Math.floor(Math.random() * positions.length)];
-            let genOvr = Math.floor(Math.random() * 15) + 65 + academyLevel;
-            let genPrice = (genOvr - 60) * 1500000;
-            let newTalent = { id: nextId, name: "Yetenek " + nextId, pos: randPos, ovr: genOvr, price: genPrice, teamId: userTeamId, injured: 0, suspended: 0 };
-            
-            players.push(newTalent);
-            addMessage(`Alt Yapı Müjdesi! Akademimiz ${genOvr} gücünde yeni bir ${randPos} keşfetti!`, "academy");
-        }
-    }
-
-    function endMatchAndReturn() {
-        let lgSchedule = schedules[userLeague];
-        let seasonJustEnded = false;
-        
-        if(currentWeek === lgSchedule.length) {
-            seasonJustEnded = true;
-            let sorted = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
-            let isChampion = sorted[0].id === userTeamId;
-            if (isChampion && !trophies.includes(userLeague)) {
-                trophies.push(userLeague);
-            }
-            distributeSeasonRewards();
-        }
-        
-        currentWeek++;
-        document.getElementById("scr-match").classList.remove("active");
-        document.getElementById("scr-main").classList.add("active");
-        switchTab('league');
-
-        if (seasonJustEnded) {
-            let sortedFinal = teams.filter(t => t.league === userLeague).sort((a, b) => b.p - a.p);
-            let isChampion = sortedFinal[0].id === userTeamId;
-            startNewSeason();
-            switchTab('league');
-            if (isChampion) {
-                showChampionAnimation();
-            } else {
-                alert(`Sezon tamamlandı! ${userLeague} ${currentSeason - 1}. sezon ${sortedFinal[0].name} şampiyonu oldu. Yeni sezon başlıyor!`);
-            }
-        }
-    }
-</script>
-</body>
-</html>
-
+<div class="scanlines"></div>
+
+<header>
+  <div class="navwrap">
+    <div class="logo"><span class="vetca">VETCA</span><span class="box">BOX</span></div>
+    <nav id="navlinks"></nav>
+    <div id="navuser"></div>
+  </div>
+</header>
+
+<main>
+
+  <section id="page-home">
+    <div class="hero">
+      <div class="hero-logo"><span class="vetca">VETCA</span><span class="box">BOX</span></div>
+      <div class="hero-sub">BoxMining Network 
